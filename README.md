@@ -54,11 +54,30 @@ npm run dev               # http://localhost:3000
 that section's Zod schema, loads its published data, and renders its component. Rows with no registered code
 are skipped and logged; a section with nothing published, or whose data fails to load, is left out.
 
-To hide or reorder a section, change its row (from `/admin/sections` once Phase 4 lands). To add a new section
+To hide, rename or reorder a section, use `/admin/sections`. To add a new section
 type, create a module with a `section.ts` (see `src/modules/skills/section.ts`) and add one line to the registry.
 
 Public data is read through cached services (`"use cache"` with `cacheTag` per module and a one-day
-`cacheLife`). Admin actions call `updateTag` for the module they change, so edits appear immediately.
+`cacheLife`). Admin actions call `updateTag` for the module they change. A prerendered page (such as a project page)
+may serve one stale copy while it regenerates; the next request shows the change.
+
+## Admin dashboard
+
+Sign in at `/admin/login` with the owner account (there is no sign-up page). From the sidebar you can:
+
+- edit Projects, Skills, Skill categories, Experience, Education, Certifications, Services and Testimonials
+  (create, edit, publish or unpublish, move up or down, delete);
+- edit your Profile and Site settings, including social links;
+- show, hide, rename and reorder homepage sections;
+- read, archive and delete contact messages.
+
+Every content type is described once in `src/modules/<module>/admin/resource.ts` (fields, Zod schema, list
+columns, cache tags) and registered in `src/modules/admin/registry.ts`. The list page, the form, validation,
+uploads and cache refresh are generic, so adding a content type means adding one resource file.
+
+Uploads go straight from the browser to Supabase Storage as the signed-in admin: Storage policies allow
+admins only, and the buckets limit type and size (images up to 5 MB, PDFs up to 10 MB). Files get random
+names. When a file is replaced or its item is deleted, the old file is removed.
 
 ## Environment variables
 
@@ -80,8 +99,11 @@ npm run typecheck         # next typegen + tsc --noEmit
 npm test                  # unit and component tests (Vitest, jsdom)
 npm run test:db           # pgTAP: RLS, storage and contact-function tests
 npm run test:integration  # Vitest against local Supabase (needs db:start + env:local)
-npm run test:e2e          # Playwright on a production build, desktop and mobile
+npm run test:e2e          # Playwright on a production build: public site (desktop, mobile), then admin
 ```
+
+The admin tests create a throwaway admin account with `SUPABASE_SECRET_KEY` (local stack only) and delete it
+afterwards.
 
 To run Playwright with an installed Google Chrome instead of downloading Chromium: `PW_CHANNEL=chrome npm run test:e2e`.
 
@@ -98,7 +120,11 @@ CI (`.github/workflows/ci.yml`) runs all of the above on every pull request and 
    convenience, not a security boundary.
 4. Public sign-up is disabled. The owner account is created once with the script above (locally) or the
    Supabase dashboard (production).
-5. Security headers (CSP, frame denial, nosniff, HSTS) are set in `next.config.ts`.
+5. Sign-in gives one generic message for every failure, signs a non-admin account straight back out, and only
+   redirects to `/admin` paths afterwards. Supabase Auth rate-limits sign-in attempts per IP.
+6. Admin search terms are stripped to safe characters, stored file paths must match `<folder>/<uuid>.<ext>`,
+   and visitor messages are shown as plain text.
+7. Security headers (CSP, frame denial, nosniff, HSTS) are set in `next.config.ts`.
 
 ## Deployment (summary; full checklist arrives in Phase 6)
 

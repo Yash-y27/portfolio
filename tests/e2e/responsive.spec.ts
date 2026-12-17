@@ -23,7 +23,8 @@ test.describe("responsive layout", () => {
       }
       await page.goto("/");
       const menuButton = page.getByRole("button", { name: "Open menu" });
-      if (size.width < 768) {
+      // The seed has more than five sections, so the full header row starts at 1280px.
+      if (size.width < 1280) {
         await expect(menuButton).toBeVisible();
         await menuButton.click();
         await expect(page.locator("#mobile-nav")).toBeVisible();

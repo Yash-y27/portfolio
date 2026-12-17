@@ -18,6 +18,12 @@ type SiteHeaderProps = {
 
 export function SiteHeader({ brandName, brandInitials, links, cta }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
+  // Many sections do not fit in one row on tablets, so the menu button stays until xl.
+  // Class names are written out in full so Tailwind can find them.
+  const compact = links.length > 5;
+  const showWide = compact ? "hidden xl:block" : "hidden md:block";
+  const showWideFlex = compact ? "hidden xl:inline-flex" : "hidden md:inline-flex";
+  const hideWide = compact ? "xl:hidden" : "md:hidden";
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -62,13 +68,13 @@ export function SiteHeader({ brandName, brandInitials, links, cta }: SiteHeaderP
           <span>{brandName}</span>
         </Link>
 
-        <nav aria-label="Main" className="hidden md:block">
+        <nav aria-label="Main" className={showWide}>
           <ul className="flex items-center gap-1">
             {links.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className="rounded-full px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  className="rounded-full px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 >
                   {link.label}
                 </a>
@@ -79,7 +85,7 @@ export function SiteHeader({ brandName, brandInitials, links, cta }: SiteHeaderP
 
         <div className="flex items-center gap-2">
           {cta ? (
-            <Button asChild className="hidden rounded-full md:inline-flex">
+            <Button asChild className={cn("rounded-full", showWideFlex)}>
               <a href={cta.href}>{cta.label}</a>
             </Button>
           ) : null}
@@ -87,7 +93,7 @@ export function SiteHeader({ brandName, brandInitials, links, cta }: SiteHeaderP
             <Button
               variant="ghost"
               size="icon"
-              className="rounded-full md:hidden"
+              className={cn("rounded-full", hideWide)}
               aria-expanded={open}
               aria-controls="mobile-nav"
               aria-label={open ? "Close menu" : "Open menu"}
@@ -99,7 +105,12 @@ export function SiteHeader({ brandName, brandInitials, links, cta }: SiteHeaderP
         </div>
       </Container>
 
-      <nav id="mobile-nav" aria-label="Main" hidden={!open} className="border-t bg-background md:hidden">
+      <nav
+        id="mobile-nav"
+        aria-label="Main"
+        hidden={!open}
+        className={cn("border-t bg-background", hideWide)}
+      >
         <Container className="py-4">
           <ul className="grid gap-1">
             {links.map((link) => (

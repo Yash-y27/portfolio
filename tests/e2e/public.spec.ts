@@ -6,7 +6,17 @@ test.describe("public homepage", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Developer");
     const ids = await page.locator("main section[id]").evaluateAll((els) => els.map((el) => el.id));
-    const known = ["hero", "projects", "education", "skills", "certifications", "contact"];
+    const known = [
+      "hero",
+      "projects",
+      "experience",
+      "education",
+      "skills",
+      "certifications",
+      "services",
+      "testimonials",
+      "contact",
+    ];
     expect(ids.filter((id) => known.includes(id))).toEqual(known);
   });
 
@@ -22,6 +32,14 @@ test.describe("public homepage", () => {
       page.locator("#certifications").getByRole("heading", { name: "Sample Cloud Practitioner" }),
     ).toBeVisible();
     await expect(page.getByText("Draft certificate")).toHaveCount(0);
+    await expect(
+      page.locator("#experience").getByRole("heading", { name: "Full-Stack Developer" }),
+    ).toBeVisible();
+    await expect(page.locator("#services").getByRole("heading", { name: "Design systems" })).toBeVisible();
+    await expect(page.locator("#testimonials").getByText("Sample Client")).toBeVisible();
+    for (const draft of ["Draft Company", "Draft service", "Draft testimonial."]) {
+      await expect(page.getByText(draft)).toHaveCount(0);
+    }
   });
 
   test("contact section links to social profiles in a new tab", async ({ page }) => {

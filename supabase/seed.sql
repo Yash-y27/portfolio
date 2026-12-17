@@ -24,12 +24,15 @@ values (
 );
 
 insert into public.site_sections (key, display_name, is_enabled, display_order, heading, subheading) values
-  ('hero',      'Hero',      true, 0, null, null),
-  ('projects',  'Projects',  true, 1, 'Selected projects', 'Things I have designed and built.'),
-  ('education', 'Education', true, 2, 'Education', null),
-  ('skills',    'Skills',    true, 3, 'Skills', 'Tools and technologies I use.'),
-  ('certifications', 'Certifications', true, 4, 'Certifications', 'Courses and credentials I have earned.'),
-  ('contact',   'Contact',   true, 5, 'Get in touch', 'Have a project in mind? Send a message.');
+  ('hero',           'Hero',           true, 0, null, null),
+  ('projects',       'Projects',       true, 1, 'Selected projects', 'Things I have designed and built.'),
+  ('experience',     'Experience',     true, 2, 'Experience', 'Where I have worked.'),
+  ('education',      'Education',      true, 3, 'Education', null),
+  ('skills',         'Skills',         true, 4, 'Skills', 'Tools and technologies I use.'),
+  ('certifications', 'Certifications', true, 5, 'Certifications', 'Courses and credentials I have earned.'),
+  ('services',       'Services',       true, 6, 'What I can help with', null),
+  ('testimonials',   'Testimonials',   true, 7, 'Kind words', 'From people I have worked with.'),
+  ('contact',        'Contact',        true, 8, 'Get in touch', 'Have a project in mind? Send a message.');
 
 insert into public.skill_categories (id, name, slug, display_order) values
   ('10000000-0000-4000-8000-000000000001', 'Frontend', 'frontend', 0),
@@ -84,3 +87,25 @@ insert into public.certifications (name, issuer, issue_date, expiry_date, creden
   ('Sample Frontend Developer Certificate', 'Sample Learning Platform', '2024-11-02', null, null, 'https://example.com/credential/frontend', 'published', now(), 1),
   ('Sample Database Fundamentals', 'Sample University Online', '2024-06-20', null, 'DB-42', null, 'published', now(), 2),
   ('Draft certificate', 'Hidden Issuer', '2026-01-01', null, null, null, 'draft', null, 3);
+
+
+-- Experience, services and testimonials (sample content; one draft each that must stay hidden).
+insert into public.experience
+  (company, role, employment_type, location, start_date, end_date, is_current, description, status, display_order) values
+  ('Sample Studio', 'Full-Stack Developer', 'full_time', 'Remote', '2023-06-01', null, true,
+   'Build and ship customer-facing features with Next.js and Postgres.
+Lead code reviews and improve test coverage.', 'published', 0),
+  ('Sample Agency', 'Frontend Developer', 'contract', 'Your City', '2021-01-01', '2023-05-01', false,
+   'Built accessible marketing sites and design systems.', 'published', 1),
+  ('Draft Company', 'Draft role', 'internship', null, '2020-01-01', '2020-06-01', false, null, 'draft', 2);
+
+insert into public.services (title, slug, description, icon, status, display_order) values
+  ('Web applications', 'web-applications', 'Full-stack apps with modern frameworks, from idea to launch.', 'code', 'published', 0),
+  ('Design systems', 'design-systems', 'Reusable, accessible components that keep products consistent.', 'palette', 'published', 1),
+  ('Performance reviews', 'performance-reviews', 'Find and fix what slows your site down.', 'chart', 'published', 2),
+  ('Draft service', 'draft-service', 'Not ready yet.', null, 'draft', 3);
+
+insert into public.testimonials (author_name, author_role, author_company, quote, rating, status, display_order) values
+  ('Sample Client', 'Product Manager', 'Sample Co', 'Clear communication and a polished result, delivered on time.', 5, 'published', 0),
+  ('Sample Colleague', 'Designer', 'Sample Studio', 'A thoughtful engineer who cares about the details.', null, 'published', 1),
+  ('Draft Person', null, null, 'Draft testimonial.', null, 'draft', 2);

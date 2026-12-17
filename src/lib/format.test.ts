@@ -25,3 +25,13 @@ describe("format helpers", () => {
     expect(toParagraphs(null)).toEqual([]);
   });
 });
+
+describe("formatShortDate and formatDateTime", () => {
+  it("format ISO timestamps in UTC and ignore bad input", async () => {
+    const { formatShortDate, formatDateTime } = await import("./format");
+    expect(formatShortDate("2026-03-05T23:30:00Z")).toBe("Mar 5, 2026");
+    expect(formatDateTime("2026-03-05T14:05:00Z")).toMatch(/Mar 5, 2026.*14:05/);
+    expect(formatShortDate("nope")).toBe("");
+    expect(formatDateTime(null)).toBe("");
+  });
+});

@@ -269,6 +269,9 @@ isOneToOne: false
 "reorder_sections":
 { Args: { "p_ids": (string)[] }; Returns: undefined
                            },
+"set_project_skills":
+{ Args: { "p_project_id": string,"p_skill_ids": (string)[] }; Returns: undefined
+                           },
 "submit_contact_message":
 { Args: { "p_email": string,"p_ip_hash": string,"p_message": string,"p_name": string,"p_subject": string }; Returns: string
                            }

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { findPublishedCertifications } from "@/modules/certifications/repository";
 import { submitContactMessage, RateLimitedError } from "@/modules/contact/service";
 import { findPublishedEducation } from "@/modules/education/repository";
+import { findPublishedExperience } from "@/modules/experience/repository";
 import { findProfile } from "@/modules/profile/repository";
 import {
   findPublishedProjectBySlug,
@@ -10,8 +11,10 @@ import {
   findPublishedProjectSlugs,
 } from "@/modules/projects/repository";
 import { findEnabledSections } from "@/modules/sections/repository";
+import { findPublishedServices } from "@/modules/services/repository";
 import { findSiteSettings } from "@/modules/settings/repository";
 import { findPublishedSkillGroups } from "@/modules/skills/repository";
+import { findPublishedTestimonials } from "@/modules/testimonials/repository";
 import { adminApiClient, anonClient } from "../setup/supabase-test-clients";
 
 // Runs the public repositories against the seeded local database as the anonymous role.
@@ -60,15 +63,35 @@ describe("public repositories (anonymous, through RLS)", () => {
     expect(all).not.toContain("docker");
   });
 
+  it("lists published experience, services and testimonials only, even for the service client", async () => {
+    for (const client of [anonClient(), adminApiClient()]) {
+      const experience = await findPublishedExperience(client);
+      expect(experience.map((e) => e.company)).toContain("Sample Studio");
+      expect(experience.map((e) => e.company)).not.toContain("Draft Company");
+      const services = await findPublishedServices(client);
+      expect(services.map((s) => s.slug)).toEqual([
+        "web-applications",
+        "design-systems",
+        "performance-reviews",
+      ]);
+      const testimonials = await findPublishedTestimonials(client);
+      expect(testimonials.map((t) => t.author_name)).not.toContain("Draft Person");
+    }
+    expect(await findPublishedServices(anonClient(), { limit: 2 })).toHaveLength(2);
+  });
+
   it("returns published education, enabled sections, profile and settings", async () => {
     expect((await findPublishedEducation(anonClient())).length).toBeGreaterThan(0);
     const sections = await findEnabledSections(anonClient());
     expect(sections.map((s) => s.key)).toEqual([
       "hero",
       "projects",
+      "experience",
       "education",
       "skills",
       "certifications",
+      "services",
+      "testimonials",
       "contact",
     ]);
     expect((await findProfile(anonClient()))?.full_name).toBeTruthy();

@@ -1,9 +1,12 @@
 import { certificationsSection } from "@/modules/certifications/section";
 import { contactSection } from "@/modules/contact/section";
 import { educationSection } from "@/modules/education/section";
+import { experienceSection } from "@/modules/experience/section";
 import { heroSection } from "@/modules/profile/section";
 import { projectsSection } from "@/modules/projects/section";
+import { servicesSection } from "@/modules/services/section";
 import { skillsSection } from "@/modules/skills/section";
+import { testimonialsSection } from "@/modules/testimonials/section";
 import type { SectionRegistry } from "./resolve";
 
 /**
@@ -14,8 +17,11 @@ import type { SectionRegistry } from "./resolve";
 export const sectionRegistry = {
   hero: heroSection,
   projects: projectsSection,
+  experience: experienceSection,
   education: educationSection,
   skills: skillsSection,
   certifications: certificationsSection,
+  services: servicesSection,
+  testimonials: testimonialsSection,
   contact: contactSection,
 } satisfies SectionRegistry;

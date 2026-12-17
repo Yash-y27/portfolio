@@ -17,7 +17,8 @@ export function createAdminAction<Schema extends z.ZodType, Output>(
   deps: AdminActionDeps,
   options: {
     schema: Schema;
-    tags?: readonly string[];
+    /** Cache tags to refresh after a successful run; a function can pick them from the input. */
+    tags?: readonly string[] | ((input: z.output<Schema>, output: Output) => readonly string[]);
     run: (input: z.output<Schema>, ctx: AdminContext) => Promise<Output>;
   },
 ): (rawInput: unknown) => Promise<ActionResult<Output>> {
@@ -26,7 +27,8 @@ export function createAdminAction<Schema extends z.ZodType, Output>(
       const ctx = await deps.authorize();
       const input = options.schema.parse(rawInput);
       const output = await options.run(input, ctx);
-      if (options.tags?.length) deps.revalidate?.(options.tags);
+      const tags = typeof options.tags === "function" ? options.tags(input, output) : (options.tags ?? []);
+      if (tags.length) deps.revalidate?.(tags);
       return ok(output);
     } catch (error) {
       return toActionError(error, deps.log);

@@ -12,9 +12,12 @@ describe("sectionRegistry", () => {
       "certifications",
       "contact",
       "education",
+      "experience",
       "hero",
       "projects",
+      "services",
       "skills",
+      "testimonials",
     ]);
   });
 

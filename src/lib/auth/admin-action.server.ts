@@ -9,7 +9,7 @@ import type { AdminContext } from "./require-admin";
 /** adminAction() wired to the real session and Next.js cache. Use this in modules. */
 export function adminAction<Schema extends z.ZodType, Output>(options: {
   schema: Schema;
-  tags?: readonly string[];
+  tags?: readonly string[] | ((input: z.output<Schema>, output: Output) => readonly string[]);
   run: (input: z.output<Schema>, ctx: AdminContext) => Promise<Output>;
 }): (rawInput: unknown) => Promise<ActionResult<Output>> {
   return createAdminAction(
