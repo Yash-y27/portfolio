@@ -57,3 +57,23 @@ insert into public.project_skills (project_id, skill_id, display_order) values
 
 insert into public.education (institution, degree, field_of_study, start_date, end_date, status, published_at, display_order) values
   ('Sample University', 'Bachelor of Technology', 'Computer Science', '2019-08-01', '2023-05-31', 'published', now(), 0);
+
+-- Richer sample content so the layout can be reviewed locally.
+update public.site_sections
+set config = '{"highlights":[{"value":"4+","label":"Years building"},{"value":"20+","label":"Projects shipped"}],"primaryCta":{"label":"See my work","href":"#projects"}}'
+where key = 'hero';
+
+insert into public.skills (category_id, name, slug, icon, proficiency, status, published_at, display_order) values
+  ('10000000-0000-4000-8000-000000000001', 'Next.js',      'nextjs',      'layers',   5, 'published', now(), 2),
+  ('10000000-0000-4000-8000-000000000001', 'Tailwind CSS', 'tailwind',    'palette',  5, 'published', now(), 3),
+  ('10000000-0000-4000-8000-000000000002', 'Node.js',      'nodejs',      'server',   4, 'published', now(), 1),
+  ('10000000-0000-4000-8000-000000000002', 'Supabase',     'supabase',    'database', 4, 'published', now(), 2),
+  ('10000000-0000-4000-8000-000000000003', 'Git',          'git',         'git',      5, 'published', now(), 1),
+  ('10000000-0000-4000-8000-000000000003', 'Playwright',   'playwright',  'test',     4, 'published', now(), 2);
+
+insert into public.projects (slug, title, summary, is_featured, start_date, end_date, status, published_at, display_order) values
+  ('analytics-dashboard', 'Analytics dashboard', 'Real-time metrics for a small SaaS team, built with server components.', false, '2025-03-01', '2025-07-31', 'published', now(), 2),
+  ('booking-app', 'Booking app', 'Appointment booking with reminders and calendar sync.', false, '2024-09-01', '2025-01-31', 'published', now(), 3);
+
+insert into public.education (institution, degree, field_of_study, start_date, end_date, grade, status, published_at, display_order) values
+  ('Sample College', 'Higher Secondary Certificate', 'Science', '2017-06-01', '2019-05-31', '92%', 'published', now(), 1);

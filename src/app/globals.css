@@ -28,12 +28,12 @@
   --muted-foreground: oklch(0.48 0.02 170);
   --accent: oklch(0.93 0.05 165);
   --accent-foreground: oklch(0.27 0.03 170);
-  --brand: oklch(0.62 0.12 165); /* mint green accent for highlights */
+  --brand: oklch(0.47 0.1 165); /* mint green accent; at least 4.5:1 on white and on mint */
   --destructive: oklch(0.577 0.245 27.325);
 
   --border: oklch(0.92 0.012 165);
   --input: oklch(0.92 0.012 165);
-  --ring: oklch(0.62 0.12 165);
+  --ring: oklch(0.47 0.1 165);
 
   --shadow-card: 0 1px 2px oklch(0.21 0.02 170 / 0.04), 0 8px 24px oklch(0.21 0.02 170 / 0.06);
 }
@@ -41,6 +41,7 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-instrument-serif);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

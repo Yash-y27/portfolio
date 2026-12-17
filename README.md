@@ -3,7 +3,7 @@
 A database-driven personal portfolio (public site at `/`) with a private admin dashboard (`/admin`), built as one
 Next.js app on Supabase. All content lives in Postgres; nothing is hardcoded in components.
 
-**Status:** Phase 2 of 6 complete (project setup, database, security foundation). See the
+**Status:** Phase 3 of 6 complete (public website). Phase 4 adds the admin dashboard. See the
 [architecture plan](https://claude.ai/artifact/MUWGtQGkyv9Nb5VdTVXCpw) for the full design.
 
 ## Stack
@@ -24,7 +24,7 @@ supabase/migrations/   SQL migrations: the only way the schema changes
 supabase/tests/        pgTAP tests for RLS, storage and the contact function
 supabase/seed.sql      sample content for local development only
 src/app/               routes (thin); src/proxy.ts refreshes sessions and guards /admin
-src/modules/           feature modules (schema, repository, service, actions, components) from Phase 3
+src/modules/           feature modules: profile (hero), projects, education, skills, contact, settings, sections
 src/lib/               env parsing, Supabase clients, auth (requireAdmin, adminAction), errors
 src/components/ui/     shadcn/ui components
 tests/integration/     Vitest against the local Supabase stack
@@ -46,6 +46,19 @@ npm run dev               # http://localhost:3000
 
 `npm run db:reset` rebuilds the local database from migrations and seed. After changing a migration, run
 `npm run db:types` to regenerate `src/lib/supabase/database.types.ts`.
+
+## How the homepage works
+
+`src/app/(public)/page.tsx` never names a section. It reads the enabled rows of `site_sections` in
+`display_order`, looks each `key` up in `src/modules/sections/registry.ts`, validates the row's `config` with
+that section's Zod schema, loads its published data, and renders its component. Rows with no registered code
+are skipped and logged; a section with nothing published, or whose data fails to load, is left out.
+
+To hide or reorder a section, change its row (from `/admin/sections` once Phase 4 lands). To add a new section
+type, create a module with a `section.ts` (see `src/modules/skills/section.ts`) and add one line to the registry.
+
+Public data is read through cached services (`"use cache"` with `cacheTag` per module and a one-day
+`cacheLife`). Admin actions call `updateTag` for the module they change, so edits appear immediately.
 
 ## Environment variables
 
