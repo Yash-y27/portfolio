@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio with Admin CMS
 
-## Getting Started
+A database-driven personal portfolio (public site at `/`) with a private admin dashboard (`/admin`), built as one
+Next.js app on Supabase. All content lives in Postgres; nothing is hardcoded in components.
 
-First, run the development server:
+**Status:** Phase 2 of 6 complete (project setup, database, security foundation). See the
+[architecture plan](https://claude.ai/artifact/MUWGtQGkyv9Nb5VdTVXCpw) for the full design.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Stack
+
+| Area       | Choice                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------ |
+| Framework  | Next.js 16.5 (App Router, Cache Components, `proxy.ts`), React 19.3, TypeScript 6.0 strict |
+| UI         | Tailwind CSS 4.3, shadcn/ui (new-york), Lucide icons                                       |
+| Backend    | Supabase: Postgres 17, Auth, Storage; `@supabase/ssr` cookie sessions                      |
+| Validation | Zod 4 (React Hook Form arrives with the admin forms in Phase 4)                            |
+| Tests      | Vitest 5 + React Testing Library, pgTAP (`supabase test db`), Playwright 1.66 + axe        |
+| Hosting    | Vercel (app), Supabase free tier (data), GitHub Actions (CI)                               |
+
+## Project layout
+
+```text
+supabase/migrations/   SQL migrations: the only way the schema changes
+supabase/tests/        pgTAP tests for RLS, storage and the contact function
+supabase/seed.sql      sample content for local development only
+src/app/               routes (thin); src/proxy.ts refreshes sessions and guards /admin
+src/modules/           feature modules (schema, repository, service, actions, components) from Phase 3
+src/lib/               env parsing, Supabase clients, auth (requireAdmin, adminAction), errors
+src/components/ui/     shadcn/ui components
+tests/integration/     Vitest against the local Supabase stack
+tests/e2e/             Playwright specs (desktop and mobile)
+scripts/               local env writer and admin-account script
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Requirements: Node.js 22.12+ (24 LTS recommended), Docker, npm.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run db:start          # starts local Supabase in Docker, applies migrations and seed
+npm run env:local         # writes .env.local from the running stack
+ADMIN_PASSWORD='choose-a-long-password' npm run admin:create -- you@example.com "Your Name"
+npm run dev               # http://localhost:3000
+```
 
-## Learn More
+`npm run db:reset` rebuilds the local database from migrations and seed. After changing a migration, run
+`npm run db:types` to regenerate `src/lib/supabase/database.types.ts`.
 
-To learn more about Next.js, take a look at the following resources:
+## Environment variables
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+See `.env.example`. Never commit `.env*` files (they are git-ignored).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variable                               | Where                  | Purpose                                       |
+| -------------------------------------- | ---------------------- | --------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | App (public)           | Supabase project URL                          |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | App (public)           | Publishable key; RLS protects the data        |
+| `NEXT_PUBLIC_SITE_URL`                 | App (public)           | Canonical URL for metadata and auth redirects |
+| `CONTACT_IP_SALT`                      | App (server)           | Salt for hashing visitor IPs (rate limiting)  |
+| `SUPABASE_SECRET_KEY`                  | Scripts and tests only | Bypasses RLS. **Never set on Vercel.**        |
 
-## Deploy on Vercel
+## Testing
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run lint              # ESLint, zero warnings allowed
+npm run typecheck         # tsc --noEmit
+npm test                  # unit and component tests (Vitest, jsdom)
+npm run test:db           # pgTAP: RLS, storage and contact-function tests
+npm run test:integration  # Vitest against local Supabase (needs db:start + env:local)
+npm run test:e2e          # Playwright on a production build, desktop and mobile
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To run Playwright with an installed Google Chrome instead of downloading Chromium: `PW_CHANNEL=chrome npm run test:e2e`.
+
+CI (`.github/workflows/ci.yml`) runs all of the above on every pull request and push to `main`.
+
+## Security model (summary)
+
+1. **Postgres RLS** is the final authority. Anonymous users read published rows only; only rows in
+   `admin_profiles` can write. Contact messages are inserted only through `submit_contact_message()`, which
+   validates input and rate-limits per hashed IP (5 per 10 minutes, 20 per day, 100 per hour overall).
+2. **`requireAdmin()`** verifies the JWT with `getClaims()` and checks `admin_profiles` in every admin page,
+   Server Action and protected Route Handler. `adminAction()` makes that step impossible to skip.
+3. **`proxy.ts`** refreshes the session cookie and redirects signed-out visitors from `/admin`. It is a
+   convenience, not a security boundary.
+4. Public sign-up is disabled. The owner account is created once with the script above (locally) or the
+   Supabase dashboard (production).
+5. Security headers (CSP, frame denial, nosniff, HSTS) are set in `next.config.ts`.
+
+## Deployment (summary; full checklist arrives in Phase 6)
+
+1. Create a Supabase project. In Authentication settings, turn off "Allow new users to sign up", set the site
+   URL and redirect URLs to your domain, and enable MFA for the owner.
+2. `npx supabase link --project-ref <ref>` then `npx supabase db push` to apply migrations. Do not run `seed.sql`.
+3. Create the owner: Authentication > Users > Add user, then in the SQL editor:
+   `insert into public.admin_profiles (id, display_name) values ('<user id>', 'Your Name');`
+4. Import the GitHub repo into Vercel and set the public variables and `CONTACT_IP_SALT` for Production and
+   Preview. Do not add `SUPABASE_SECRET_KEY`.

@@ -5,13 +5,72 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
+  {
+    rules: {
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/consistent-type-imports": ["error", { fixStyle: "inline-type-imports" }],
+      "no-console": ["warn", { allow: ["warn", "error"] }],
+    },
+  },
+  {
+    // Presentation code never talks to the database directly: it goes through module services.
+    files: [
+      "src/app/**/*.{ts,tsx}",
+      "src/components/**/*.{ts,tsx}",
+      "src/modules/*/components/**",
+      "src/modules/*/admin/**",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@supabase/supabase-js",
+              message: "Use a module service; only repositories and src/lib talk to Supabase.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["@/modules/*/repository", "**/repository"],
+              message: "Call the module's service, not its repository.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Modules may use each other only through their public files, never another module's repository.
+    files: ["src/modules/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/modules/*/repository"],
+              message: "Import another module's service, not its repository.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["scripts/**/*.mjs"],
+    rules: { "no-console": "off" },
+  },
   globalIgnores([
-    // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
     "build/**",
+    "coverage/**",
+    "playwright-report/**",
+    "test-results/**",
     "next-env.d.ts",
+    "src/lib/supabase/database.types.ts",
+    "src/components/ui/**",
   ]),
 ]);
 

@@ -1,26 +1,90 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design tokens. White and very light mint surfaces, dark ink, rounded cards,
+ * soft shadows. Components use the semantic names (bg-background, text-foreground,
+ * bg-muted ...) so the palette can change here without touching components.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --radius: 0.875rem;
+
+  --background: oklch(1 0 0); /* white page */
+  --foreground: oklch(0.21 0.02 170); /* near-black ink with a green cast */
+  --surface-mint: oklch(0.975 0.018 165); /* very light mint band */
+
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+
+  --primary: oklch(0.27 0.03 170); /* deep ink buttons */
+  --primary-foreground: oklch(0.985 0.005 165);
+  --secondary: oklch(0.955 0.03 165); /* mint chips and secondary buttons */
+  --secondary-foreground: oklch(0.27 0.03 170);
+  --muted: oklch(0.965 0.016 165);
+  --muted-foreground: oklch(0.48 0.02 170);
+  --accent: oklch(0.93 0.05 165);
+  --accent-foreground: oklch(0.27 0.03 170);
+  --brand: oklch(0.62 0.12 165); /* mint green accent for highlights */
+  --destructive: oklch(0.577 0.245 27.325);
+
+  --border: oklch(0.92 0.012 165);
+  --input: oklch(0.92 0.012 165);
+  --ring: oklch(0.62 0.12 165);
+
+  --shadow-card: 0 1px 2px oklch(0.21 0.02 170 / 0.04), 0 8px 24px oklch(0.21 0.02 170 / 0.06);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface-mint: var(--surface-mint);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-brand: var(--brand);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
+
+  --shadow-card: var(--shadow-card);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }

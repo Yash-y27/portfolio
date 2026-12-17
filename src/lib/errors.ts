@@ -1,0 +1,28 @@
+/** Errors that carry a safe, user-facing message. Anything else is reported generically. */
+export class AppError extends Error {
+  constructor(
+    message: string,
+    readonly code: "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "VALIDATION",
+  ) {
+    super(message);
+    this.name = new.target.name;
+  }
+}
+
+export class UnauthorizedError extends AppError {
+  constructor(message = "Please sign in to continue.") {
+    super(message, "UNAUTHORIZED");
+  }
+}
+
+export class ForbiddenError extends AppError {
+  constructor(message = "You do not have permission to do that.") {
+    super(message, "FORBIDDEN");
+  }
+}
+
+export class NotFoundError extends AppError {
+  constructor(message = "That item no longer exists.") {
+    super(message, "NOT_FOUND");
+  }
+}
