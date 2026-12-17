@@ -63,7 +63,7 @@ See `.env.example`. Never commit `.env*` files (they are git-ignored).
 
 ```bash
 npm run lint              # ESLint, zero warnings allowed
-npm run typecheck         # tsc --noEmit
+npm run typecheck         # next typegen + tsc --noEmit
 npm test                  # unit and component tests (Vitest, jsdom)
 npm run test:db           # pgTAP: RLS, storage and contact-function tests
 npm run test:integration  # Vitest against local Supabase (needs db:start + env:local)
