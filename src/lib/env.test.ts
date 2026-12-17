@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { parsePublicEnv } from "./env";
 import { parseServerEnv } from "./env.server";
 
@@ -38,5 +38,22 @@ describe("parseServerEnv", () => {
     } catch (error) {
       expect(String(error)).not.toContain("super-secret");
     }
+  });
+});
+
+describe("env readers", () => {
+  it("read and cache the process environment", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", validPublic.NEXT_PUBLIC_SUPABASE_URL);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", validPublic.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", validPublic.NEXT_PUBLIC_SITE_URL);
+    vi.stubEnv("CONTACT_IP_SALT", "s".repeat(32));
+    vi.resetModules();
+    const { publicEnv } = await import("./env");
+    const { serverEnv } = await import("./env.server");
+    expect(publicEnv()).toEqual(validPublic);
+    expect(serverEnv()).toEqual({ CONTACT_IP_SALT: "s".repeat(32) });
+    vi.stubEnv("CONTACT_IP_SALT", "changed");
+    expect(serverEnv().CONTACT_IP_SALT).toBe("s".repeat(32));
+    vi.unstubAllEnvs();
   });
 });

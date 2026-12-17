@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import type { AdminContext } from "@/lib/auth";
-import { ConflictError, ForbiddenError, NotFoundError } from "@/lib/errors";
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/lib/errors";
 import { deleteResource, moveResource, saveResource, setResourceStatus } from "@/modules/admin/service";
 import { removeMessage, setMessageStatus } from "@/modules/messages/service";
 import { addSection, removeSection, reorderSections, updateSection } from "@/modules/sections/admin-service";
@@ -151,6 +151,40 @@ describe("admin service against the database", () => {
 
     await deleteResource(ctx, "testimonials", id);
     expect(await names()).not.toContain(second);
+  });
+
+  it("refuses a disguised upload by its bytes and deletes it (security)", async () => {
+    const storage = admin.client.storage.from("media");
+    const fake = `testimonials/${randomUUID()}.png`;
+    // The bucket trusts the declared type, so this upload succeeds...
+    expect(
+      (await storage.upload(fake, Buffer.from("<svg onload=alert(1)></svg>"), { contentType: "image/png" }))
+        .error,
+    ).toBeNull();
+    const values = {
+      author_name: "Disguised",
+      author_role: "",
+      author_company: "",
+      author_avatar_path: fake,
+      quote: "Q.",
+      rating: "",
+      status: "draft",
+    };
+    // ...but saving checks the real bytes, refuses it and removes the file.
+    await expect(saveResource(ctx, "testimonials", null, values)).rejects.toBeInstanceOf(ValidationError);
+    const names = ((await storage.list("testimonials")).data ?? []).map((f) => `testimonials/${f.name}`);
+    expect(names).not.toContain(fake);
+    expect(
+      (await adminApiClient().from("testimonials").select("id").eq("author_name", "Disguised")).data,
+    ).toEqual([]);
+
+    // A well-formed path to a file that was never uploaded is refused too.
+    await expect(
+      saveResource(ctx, "testimonials", null, {
+        ...values,
+        author_avatar_path: `testimonials/${randomUUID()}.png`,
+      }),
+    ).rejects.toThrow(/not found/);
   });
 
   it("refuses storage paths outside the field's folder", async () => {

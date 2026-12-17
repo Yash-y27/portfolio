@@ -180,3 +180,15 @@ export async function removeFiles(
   const { error } = await client.storage.from(bucket).remove(paths);
   if (error) throw error;
 }
+
+/** The first bytes of a stored file, or null if it does not exist. */
+export async function readFileHead(
+  client: TypedSupabaseClient,
+  bucket: Bucket,
+  path: string,
+  length = 64,
+): Promise<Uint8Array | null> {
+  const { data, error } = await client.storage.from(bucket).download(path);
+  if (error || !data) return null;
+  return new Uint8Array(await data.slice(0, length).arrayBuffer());
+}

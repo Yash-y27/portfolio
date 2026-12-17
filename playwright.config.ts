@@ -13,7 +13,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  // The JSON report feeds scripts/check-security-tests.mjs in CI.
+  reporter: process.env.CI
+    ? [["github"], ["html", { open: "never" }], ["json", { outputFile: "reports/playwright.json" }]]
+    : [["list"], ["json", { outputFile: "reports/playwright.json" }]],
   use: { baseURL, trace: "retain-on-failure" },
   projects: [
     // Public site tests run first, on desktop and phone sizes.

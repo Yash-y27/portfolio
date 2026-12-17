@@ -2,6 +2,13 @@ import type { z } from "zod";
 import { ok, toActionError, type ActionResult } from "@/lib/action-result";
 import type { AdminContext } from "./require-admin";
 
+/** Marks functions built by createAdminAction(), so a test can prove every action has the checks. */
+export const ADMIN_ACTION = Symbol.for("portfolio.adminAction");
+
+export function isAdminAction(value: unknown): boolean {
+  return typeof value === "function" && (value as unknown as Record<symbol, unknown>)[ADMIN_ACTION] === true;
+}
+
 type AdminActionDeps = {
   authorize: () => Promise<AdminContext>;
   revalidate?: (tags: readonly string[]) => void;
@@ -22,7 +29,7 @@ export function createAdminAction<Schema extends z.ZodType, Output>(
     run: (input: z.output<Schema>, ctx: AdminContext) => Promise<Output>;
   },
 ): (rawInput: unknown) => Promise<ActionResult<Output>> {
-  return async (rawInput) => {
+  const action = async (rawInput: unknown): Promise<ActionResult<Output>> => {
     try {
       const ctx = await deps.authorize();
       const input = options.schema.parse(rawInput);
@@ -34,4 +41,6 @@ export function createAdminAction<Schema extends z.ZodType, Output>(
       return toActionError(error, deps.log);
     }
   };
+  Object.defineProperty(action, ADMIN_ACTION, { value: true });
+  return action;
 }

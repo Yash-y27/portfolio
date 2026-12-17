@@ -35,7 +35,9 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/lib/**", "src/modules/**/schema.ts", "src/modules/**/service.ts"],
-      exclude: ["src/lib/supabase/database.types.ts"],
+      exclude: ["src/lib/supabase/database.types.ts", "src/lib/supabase/types.ts"],
+      // Covers unit and integration tests together: `npm run test:coverage` (needs local Supabase).
+      thresholds: { lines: 90, statements: 90, functions: 90, branches: 80 },
     },
   },
 });

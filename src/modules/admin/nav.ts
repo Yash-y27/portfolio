@@ -28,6 +28,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { href: "/admin/profile", label: "Profile", icon: "profile" },
       { href: "/admin/sections", label: "Homepage sections", icon: "sections" },
       { href: "/admin/settings", label: "Settings", icon: "settings" },
+      { href: "/admin/security", label: "Two-step sign-in", icon: "security" },
     ],
   },
 ];

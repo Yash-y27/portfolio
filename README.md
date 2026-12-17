@@ -69,7 +69,8 @@ Sign in at `/admin/login` with the owner account (there is no sign-up page). Fro
   (create, edit, publish or unpublish, move up or down, delete);
 - edit your Profile and Site settings, including social links;
 - show, hide, rename and reorder homepage sections;
-- read, archive and delete contact messages.
+- read, archive and delete contact messages;
+- turn on two-step sign-in with an authenticator app (Site > Two-step sign-in). Do this first in production.
 
 Every content type is described once in `src/modules/<module>/admin/resource.ts` (fields, Zod schema, list
 columns, cache tags) and registered in `src/modules/admin/registry.ts`. The list page, the form, validation,
@@ -77,7 +78,9 @@ uploads and cache refresh are generic, so adding a content type means adding one
 
 Uploads go straight from the browser to Supabase Storage as the signed-in admin: Storage policies allow
 admins only, and the buckets limit type and size (images up to 5 MB, PDFs up to 10 MB). Files get random
-names. When a file is replaced or its item is deleted, the old file is removed.
+names. Before a file path is saved, the server reads the file's first bytes and refuses (and deletes) any
+file whose content is not the image or PDF its name claims. When a file is replaced or its item is deleted,
+the old file is removed.
 
 ## Environment variables
 
@@ -100,7 +103,15 @@ npm test                  # unit and component tests (Vitest, jsdom)
 npm run test:db           # pgTAP: RLS, storage and contact-function tests
 npm run test:integration  # Vitest against local Supabase (needs db:start + env:local)
 npm run test:e2e          # Playwright on a production build: public site (desktop, mobile), then admin
+npm run test:coverage     # unit + integration with coverage thresholds (90% lines, statements, functions; 80% branches)
+npm run security:secrets  # scan tracked files for keys, tokens and env files
+npm run security:audit    # npm audit: production deps at moderate, all deps at high
+npm run security:tests    # after the JSON reports exist: every "(security)" test ran and passed
 ```
+
+Security tests have `security` in their name (usually a `describe("... (security)")` block). In CI,
+`security:tests` reads the Vitest and Playwright JSON reports in `reports/` and fails if any security test was
+skipped, failed or is missing.
 
 The admin tests create a throwaway admin account with `SUPABASE_SECRET_KEY` (local stack only) and delete it
 afterwards.
@@ -121,10 +132,18 @@ CI (`.github/workflows/ci.yml`) runs all of the above on every pull request and 
 4. Public sign-up is disabled. The owner account is created once with the script above (locally) or the
    Supabase dashboard (production).
 5. Sign-in gives one generic message for every failure, signs a non-admin account straight back out, and only
-   redirects to `/admin` paths afterwards. Supabase Auth rate-limits sign-in attempts per IP.
-6. Admin search terms are stripped to safe characters, stored file paths must match `<folder>/<uuid>.<ext>`,
-   and visitor messages are shown as plain text.
-7. Security headers (CSP, frame denial, nosniff, HSTS) are set in `next.config.ts`.
+   redirects to `/admin` paths afterwards. After 5 failed passwords or codes in 15 minutes from one (hashed)
+   IP, sign-in is refused; Supabase Auth adds its own per-IP limit.
+6. **Two-step sign-in (TOTP).** Once the owner adds an authenticator app, `is_admin()` in Postgres and
+   `requireAdmin()` both refuse a password-only session (`aal1`) until the code is entered, so a leaked
+   password alone cannot read drafts or change anything.
+7. Admin search terms are stripped to safe characters, stored file paths must match `<folder>/<uuid>.<ext>`,
+   uploads are checked by their real bytes, and visitor messages are shown as plain text.
+8. Security headers are built in `src/lib/security-headers.ts` (CSP, frame denial, nosniff, HSTS, COOP,
+   CORP, Permissions-Policy). Scripts keep `'unsafe-inline'` because nonces would switch off Partial
+   Prerendering; see the comment in that file.
+9. A test (`src/security/action-audit.test.ts`) imports every Server Action file and fails if an exported action
+   was not built with `adminAction()`, except the sign-in actions on an explicit allow list.
 
 ## Deployment (summary; full checklist arrives in Phase 6)
 

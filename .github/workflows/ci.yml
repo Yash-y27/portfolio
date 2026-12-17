@@ -35,6 +35,12 @@ jobs:
           npm run format:check
           npm run typecheck
 
+      - name: Secret scan
+        run: npm run security:secrets
+
+      - name: Dependency audit
+        run: npm run security:audit
+
       - name: Unit and component tests
         run: npm test
 
@@ -55,8 +61,8 @@ jobs:
       - name: Database tests (RLS, storage, contact function)
         run: npm run test:db
 
-      - name: Integration tests
-        run: npm run test:integration
+      - name: Unit and integration tests with coverage thresholds
+        run: npx vitest run --coverage --reporter=default --reporter=json --outputFile.json=reports/vitest.json
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
@@ -64,9 +70,16 @@ jobs:
       - name: End-to-end tests
         run: npm run test:e2e
 
+      - name: Every security test ran and passed
+        if: ${{ !cancelled() }}
+        run: npm run security:tests
+
       - uses: actions/upload-artifact@v5
         if: failure()
         with:
-          name: playwright-report
-          path: playwright-report
+          name: test-reports
+          path: |
+            playwright-report
+            reports
+            coverage
           retention-days: 7

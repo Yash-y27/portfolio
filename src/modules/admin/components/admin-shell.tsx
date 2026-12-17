@@ -18,6 +18,7 @@ import {
   Menu,
   MessageSquareQuote,
   Settings,
+  ShieldCheck,
   Sparkles,
   Tags,
   UserRound,
@@ -43,6 +44,7 @@ const ICONS: Record<string, LucideIcon> = {
   profile: UserRound,
   sections: LayoutList,
   settings: Settings,
+  security: ShieldCheck,
 };
 
 function NavLinks({ unread, onNavigate }: { unread: number; onNavigate?: () => void }) {

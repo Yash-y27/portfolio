@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { publicFileUrl } from "@/lib/storage/public-url";
 import type { Bucket } from "../types";
+import { fileExtension, matchesSignature } from "../file-signature";
 import { buildUploadPath, validateUpload } from "../upload";
 
 type FileFieldProps = {
@@ -49,9 +50,15 @@ export function FileField(props: FileFieldProps) {
       setError(problem);
       return;
     }
+    const path = buildUploadPath(folder, file.type);
+    // Same check the server repeats on save: the bytes must match the type.
+    const head = new Uint8Array(await file.slice(0, 64).arrayBuffer());
+    if (!matchesSignature(head, fileExtension(path))) {
+      setError("That file is not a real image or PDF. Export it again and retry.");
+      return;
+    }
     setBusy(true);
     setError(null);
-    const path = buildUploadPath(folder, file.type);
     const { error: uploadError } = await createBrowserSupabase()
       .storage.from(bucket)
       .upload(path, file, { contentType: file.type, upsert: false, cacheControl: "31536000" });

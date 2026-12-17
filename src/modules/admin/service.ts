@@ -1,7 +1,8 @@
 import "server-only";
 import { requireAdmin, type AdminContext } from "@/lib/auth";
 import { mapDbError } from "@/lib/db-errors";
-import { NotFoundError } from "@/lib/errors";
+import { NotFoundError, ValidationError } from "@/lib/errors";
+import { fileExtension, matchesSignature } from "./file-signature";
 import { replacedFiles, rowToFormValues, type FormValues } from "./form-values";
 import { getResource, listCollectionResources } from "./registry";
 import * as repo from "./repository";
@@ -99,6 +100,31 @@ async function cleanupFiles(ctx: AdminContext, files: { bucket: Bucket; path: st
   }
 }
 
+/**
+ * Checks every newly referenced upload: it must exist in its bucket and its first
+ * bytes must match its extension. A disguised file is deleted and the save refused.
+ */
+async function verifyNewFiles(
+  ctx: AdminContext,
+  def: ResourceDef,
+  before: Record<string, unknown> | null,
+  values: Record<string, unknown>,
+): Promise<void> {
+  for (const field of def.fields) {
+    if (field.kind !== "file") continue;
+    const path = values[field.name];
+    if (typeof path !== "string" || !path || (before && before[field.name] === path)) continue;
+    const head = await repo.readFileHead(ctx.supabase, field.bucket, path);
+    if (!head) throw new ValidationError(`${field.label}: the uploaded file was not found. Upload it again.`);
+    if (!matchesSignature(head, fileExtension(path))) {
+      await cleanupFiles(ctx, [{ bucket: field.bucket, path }]);
+      throw new ValidationError(
+        `${field.label}: that file is not a valid ${fileExtension(path).toUpperCase()}.`,
+      );
+    }
+  }
+}
+
 /** Validates with the resource schema, writes the row and its links, then tidies up old files. */
 export async function saveResource(
   ctx: AdminContext,
@@ -119,14 +145,17 @@ export async function saveResource(
 
     if (def.singleton) {
       before = await repo.findSingletonRow(ctx.supabase, def);
+      await verifyNewFiles(ctx, def, before, columns);
       saved = before
         ? await repo.updateRow(ctx.supabase, def, before.id, columns)
         : await repo.insertRow(ctx.supabase, def, columns);
     } else if (id) {
       before = await repo.findRow(ctx.supabase, def, id);
       if (!before) throw new NotFoundError();
+      await verifyNewFiles(ctx, def, before, columns);
       saved = await repo.updateRow(ctx.supabase, def, id, columns);
     } else {
+      await verifyNewFiles(ctx, def, null, columns);
       const order = def.orderable ? { display_order: await repo.nextDisplayOrder(ctx.supabase, def) } : {};
       saved = await repo.insertRow(ctx.supabase, def, { ...columns, ...order });
     }
