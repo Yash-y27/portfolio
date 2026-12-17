@@ -18,13 +18,13 @@ export function ProjectCover({
 }) {
   const url = publicFileUrl("media", path);
   return (
-    <div className={cn("relative overflow-hidden bg-surface-mint", className)}>
+    <div className={cn("relative overflow-hidden bg-surface-tint", className)}>
       {url ? (
         <Image src={url} alt="" fill sizes={sizes} priority={priority} className="object-cover" />
       ) : (
         <div aria-hidden className="absolute inset-0 flex items-center justify-center">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,var(--accent),transparent_55%)]" />
-          <span className="relative font-serif text-6xl italic text-brand/70">{title.charAt(0)}</span>
+          <span className="relative text-5xl font-semibold text-brand/70">{title.charAt(0)}</span>
         </div>
       )}
     </div>

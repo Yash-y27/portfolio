@@ -44,7 +44,7 @@ export function SkillsSection({ data, config, meta }: SectionProps<SkillGroup[],
               {group.skills.map((skill) => (
                 <li
                   key={skill.id}
-                  className="flex items-center gap-3 rounded-2xl bg-surface-mint px-3 py-2.5 transition-colors hover:bg-accent"
+                  className="flex items-center gap-3 rounded-2xl bg-surface-tint px-3 py-2.5 transition-colors hover:bg-accent"
                 >
                   <span className="flex size-8 items-center justify-center rounded-xl bg-background">
                     <ContentIcon name={skill.icon} className="size-4 text-brand" />

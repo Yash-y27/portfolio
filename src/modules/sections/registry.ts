@@ -1,3 +1,4 @@
+import { certificationsSection } from "@/modules/certifications/section";
 import { contactSection } from "@/modules/contact/section";
 import { educationSection } from "@/modules/education/section";
 import { heroSection } from "@/modules/profile/section";
@@ -15,5 +16,6 @@ export const sectionRegistry = {
   projects: projectsSection,
   education: educationSection,
   skills: skillsSection,
+  certifications: certificationsSection,
   contact: contactSection,
 } satisfies SectionRegistry;

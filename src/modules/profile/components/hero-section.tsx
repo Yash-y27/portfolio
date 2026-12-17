@@ -10,7 +10,7 @@ import type { Profile } from "../types";
 
 export type HeroData = { profile: Profile | null };
 
-/** Splits the headline so its last word can carry the serif accent. */
+/** Splits the headline so its last word can carry the blue accent. */
 export function splitHeadline(headline: string): { lead: string; accent: string } {
   const words = headline.trim().split(/\s+/);
   if (words.length < 2) return { lead: "", accent: headline.trim() };
@@ -27,7 +27,7 @@ export function HeroSection({ data, config }: SectionProps<HeroData, HeroConfig>
 
   return (
     <section id="hero" aria-labelledby="hero-heading" className="relative isolate overflow-hidden">
-      {/* Decorative background: soft mint glow and a faint grid, masked at the edges. */}
+      {/* Decorative background: soft blue glow and a faint grid, masked at the edges. */}
       <div aria-hidden className="absolute inset-0 -z-10">
         <div className="absolute -top-40 right-[-10%] h-[36rem] w-[36rem] rounded-full bg-accent/60 blur-3xl" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:56px_56px] opacity-40 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
@@ -51,7 +51,7 @@ export function HeroSection({ data, config }: SectionProps<HeroData, HeroConfig>
             className="text-balance text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl"
           >
             {lead ? <>{lead} </> : null}
-            <span className="font-serif font-normal italic text-brand">{accent}</span>
+            <span className="text-brand">{accent}</span>
           </h1>
 
           {profile.tagline ? (
@@ -79,7 +79,7 @@ export function HeroSection({ data, config }: SectionProps<HeroData, HeroConfig>
         </div>
 
         <div className="relative mx-auto w-full max-w-sm animate-in fade-in slide-in-from-bottom-6 duration-1000 lg:max-w-none">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border bg-surface-mint shadow-card">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border bg-surface-tint shadow-card">
             {avatarUrl ? (
               <Image
                 src={avatarUrl}
@@ -93,7 +93,10 @@ export function HeroSection({ data, config }: SectionProps<HeroData, HeroConfig>
               <div className="flex size-full items-center justify-center">
                 <div aria-hidden className="absolute size-64 rounded-full border border-brand/20" />
                 <div aria-hidden className="absolute size-44 rounded-full border border-brand/30" />
-                <span className="font-serif text-8xl italic text-brand" aria-label={profile.full_name}>
+                <span
+                  className="text-7xl font-semibold tracking-tight text-brand"
+                  aria-label={profile.full_name}
+                >
                   {initials(profile.full_name)}
                 </span>
               </div>

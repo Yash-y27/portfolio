@@ -9,6 +9,7 @@ const { sectionKeySchema } = await import("./schema");
 describe("sectionRegistry", () => {
   it("registers every section the initial site needs", () => {
     expect(Object.keys(sectionRegistry).sort()).toEqual([
+      "certifications",
       "contact",
       "education",
       "hero",

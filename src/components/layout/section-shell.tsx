@@ -7,7 +7,7 @@ type SectionShellProps = {
   eyebrow: string;
   heading?: string | null;
   subheading?: string | null;
-  tone?: "plain" | "mint";
+  tone?: "plain" | "tint";
   className?: string;
   children: React.ReactNode;
 };
@@ -32,7 +32,7 @@ export function SectionShell({
       id={id}
       aria-labelledby={heading ? headingId : undefined}
       aria-label={heading ? undefined : eyebrow}
-      className={cn("scroll-mt-24 py-20 sm:py-24", tone === "mint" && "bg-surface-mint", className)}
+      className={cn("scroll-mt-24 py-20 sm:py-24", tone === "tint" && "bg-surface-tint", className)}
     >
       <Container>
         <header className="mb-10 max-w-2xl sm:mb-14">

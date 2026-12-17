@@ -38,7 +38,7 @@ export function SiteHeader({ brandName, brandInitials, links, cta }: SiteHeaderP
     <header
       className={cn(
         "sticky top-0 z-40 border-b border-transparent bg-background/80 backdrop-blur transition-[border-color,box-shadow] duration-300",
-        (scrolled || open) && "border-border shadow-[0_1px_12px_oklch(0.21_0.02_170/0.05)]",
+        (scrolled || open) && "border-border shadow-[0_1px_12px_oklch(0.21_0.03_260/0.05)]",
       )}
     >
       <a
@@ -55,7 +55,7 @@ export function SiteHeader({ brandName, brandInitials, links, cta }: SiteHeaderP
         >
           <span
             aria-hidden
-            className="flex size-9 items-center justify-center rounded-xl bg-primary font-serif text-lg italic text-primary-foreground"
+            className="flex size-9 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground"
           >
             {brandInitials}
           </span>

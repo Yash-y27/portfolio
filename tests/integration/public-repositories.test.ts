@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { findPublishedCertifications } from "@/modules/certifications/repository";
 import { submitContactMessage, RateLimitedError } from "@/modules/contact/service";
 import { findPublishedEducation } from "@/modules/education/repository";
 import { findProfile } from "@/modules/profile/repository";
@@ -43,6 +44,15 @@ describe("public repositories (anonymous, through RLS)", () => {
     expect(slugs).not.toContain("draft-project");
   });
 
+  it("lists published certifications only, with a limit", async () => {
+    const certs = await findPublishedCertifications(anonClient());
+    expect(certs.length).toBeGreaterThan(0);
+    expect(certs.map((c) => c.name)).not.toContain("Draft certificate");
+    expect(await findPublishedCertifications(anonClient(), { limit: 1 })).toHaveLength(1);
+    const viaService = await findPublishedCertifications(adminApiClient());
+    expect(viaService.map((c) => c.name)).not.toContain("Draft certificate");
+  });
+
   it("groups published skills by category", async () => {
     const groups = await findPublishedSkillGroups(anonClient());
     const all = groups.flatMap((g) => g.skills.map((s) => s.slug));
@@ -53,7 +63,14 @@ describe("public repositories (anonymous, through RLS)", () => {
   it("returns published education, enabled sections, profile and settings", async () => {
     expect((await findPublishedEducation(anonClient())).length).toBeGreaterThan(0);
     const sections = await findEnabledSections(anonClient());
-    expect(sections.map((s) => s.key)).toEqual(["hero", "projects", "education", "skills", "contact"]);
+    expect(sections.map((s) => s.key)).toEqual([
+      "hero",
+      "projects",
+      "education",
+      "skills",
+      "certifications",
+      "contact",
+    ]);
     expect((await findProfile(anonClient()))?.full_name).toBeTruthy();
     expect((await findSiteSettings(anonClient()))?.site_title).toBeTruthy();
   });

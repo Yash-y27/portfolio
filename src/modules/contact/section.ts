@@ -9,7 +9,7 @@ export const contactSection = defineSection<ContactData, ContactConfig>({
   configSchema: contactConfigSchema,
   load: async () => {
     const [profile, settings] = await Promise.all([getPublicProfile(), getSiteSettings()]);
-    return { profile, contactEmail: settings.contact_email };
+    return { profile, contactEmail: settings.contact_email, socialLinks: settings.social_links };
   },
   Component: ContactSection,
   showInNav: true,

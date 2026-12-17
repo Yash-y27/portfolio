@@ -20,7 +20,7 @@ values (
   'Contact me',
   '#contact',
   'Built with Next.js and Supabase.',
-  '[{"label":"GitHub","url":"https://github.com/"},{"label":"LinkedIn","url":"https://www.linkedin.com/"}]'
+  '[{"label":"LinkedIn","url":"https://www.linkedin.com/"},{"label":"GitHub","url":"https://github.com/"},{"label":"Instagram","url":"https://www.instagram.com/"},{"label":"Facebook","url":"https://www.facebook.com/"},{"label":"X","url":"https://x.com/"}]'
 );
 
 insert into public.site_sections (key, display_name, is_enabled, display_order, heading, subheading) values
@@ -28,7 +28,8 @@ insert into public.site_sections (key, display_name, is_enabled, display_order, 
   ('projects',  'Projects',  true, 1, 'Selected projects', 'Things I have designed and built.'),
   ('education', 'Education', true, 2, 'Education', null),
   ('skills',    'Skills',    true, 3, 'Skills', 'Tools and technologies I use.'),
-  ('contact',   'Contact',   true, 4, 'Get in touch', 'Have a project in mind? Send a message.');
+  ('certifications', 'Certifications', true, 4, 'Certifications', 'Courses and credentials I have earned.'),
+  ('contact',   'Contact',   true, 5, 'Get in touch', 'Have a project in mind? Send a message.');
 
 insert into public.skill_categories (id, name, slug, display_order) values
   ('10000000-0000-4000-8000-000000000001', 'Frontend', 'frontend', 0),
@@ -77,3 +78,9 @@ insert into public.projects (slug, title, summary, is_featured, start_date, end_
 
 insert into public.education (institution, degree, field_of_study, start_date, end_date, grade, status, published_at, display_order) values
   ('Sample College', 'Higher Secondary Certificate', 'Science', '2017-06-01', '2019-05-31', '92%', 'published', now(), 1);
+
+insert into public.certifications (name, issuer, issue_date, expiry_date, credential_id, credential_url, status, published_at, display_order) values
+  ('Sample Cloud Practitioner', 'Sample Cloud Academy', '2025-04-10', '2028-04-10', 'ABC-123', 'https://example.com/credential/abc-123', 'published', now(), 0),
+  ('Sample Frontend Developer Certificate', 'Sample Learning Platform', '2024-11-02', null, null, 'https://example.com/credential/frontend', 'published', now(), 1),
+  ('Sample Database Fundamentals', 'Sample University Online', '2024-06-20', null, 'DB-42', null, 'published', now(), 2),
+  ('Draft certificate', 'Hidden Issuer', '2026-01-01', null, null, null, 'draft', null, 3);

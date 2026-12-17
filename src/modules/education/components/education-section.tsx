@@ -15,7 +15,7 @@ export function EducationSection({ data, meta }: SectionProps<PublicEducation[],
       eyebrow={meta.displayName}
       heading={meta.heading}
       subheading={meta.subheading}
-      tone="mint"
+      tone="tint"
     >
       <ol className="relative space-y-6 border-l border-brand/25 pl-6 sm:pl-10">
         {data.map((item) => {

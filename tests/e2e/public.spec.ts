@@ -6,13 +6,8 @@ test.describe("public homepage", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Developer");
     const ids = await page.locator("main section[id]").evaluateAll((els) => els.map((el) => el.id));
-    expect(ids.filter((id) => ["hero", "projects", "education", "skills", "contact"].includes(id))).toEqual([
-      "hero",
-      "projects",
-      "education",
-      "skills",
-      "contact",
-    ]);
+    const known = ["hero", "projects", "education", "skills", "certifications", "contact"];
+    expect(ids.filter((id) => known.includes(id))).toEqual(known);
   });
 
   test("shows published content and never drafts", async ({ page }) => {
@@ -23,6 +18,21 @@ test.describe("public homepage", () => {
     // Docker is a draft skill in the seed data.
     await expect(page.locator("#skills").getByText("Docker", { exact: true })).toHaveCount(0);
     await expect(page.locator("#skills").getByText("TypeScript", { exact: true })).toBeVisible();
+    await expect(
+      page.locator("#certifications").getByRole("heading", { name: "Sample Cloud Practitioner" }),
+    ).toBeVisible();
+    await expect(page.getByText("Draft certificate")).toHaveCount(0);
+  });
+
+  test("contact section links to social profiles in a new tab", async ({ page }) => {
+    await page.goto("/");
+    const contact = page.locator("#contact");
+    for (const name of ["LinkedIn", "Instagram", "Facebook", "GitHub"]) {
+      const link = contact.getByRole("link", { name, exact: true });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", /noopener/);
+    }
   });
 
   test("navigation links jump to their sections", async ({ page, isMobile }) => {

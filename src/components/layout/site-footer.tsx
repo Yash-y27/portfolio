@@ -1,4 +1,5 @@
 import { ArrowUp } from "lucide-react";
+import { detectPlatform, SocialIcon } from "@/components/icons/social-icon";
 import type { SocialLink } from "@/modules/settings/types";
 import { Container } from "./container";
 import type { HeaderLink } from "./site-header";
@@ -16,7 +17,7 @@ export function SiteFooter({ ownerName, footerText, links, socialLinks, year }: 
     <footer className="border-t bg-background">
       <Container className="grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="max-w-sm">
-          <p className="font-serif text-2xl italic">{ownerName}</p>
+          <p className="text-xl font-semibold tracking-tight">{ownerName}</p>
           {footerText ? <p className="mt-3 text-sm text-muted-foreground">{footerText}</p> : null}
         </div>
         {links.length > 0 ? (
@@ -47,8 +48,9 @@ export function SiteFooter({ ownerName, footerText, links, socialLinks, year }: 
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer me"
-                    className="hover:text-brand"
+                    className="inline-flex items-center gap-2 hover:text-brand"
                   >
+                    <SocialIcon platform={detectPlatform(link.url)} className="size-4" />
                     {link.label}
                   </a>
                 </li>
