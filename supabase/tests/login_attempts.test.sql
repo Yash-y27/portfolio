@@ -12,7 +12,7 @@ select public.record_login_failure(repeat('a', 64));
 select ok(not public.login_allowed(repeat('a', 64)), 'five failures in 15 minutes block sign-in');
 select ok(public.login_allowed(repeat('b', 64)), 'other visitors are not affected');
 select throws_ok($$select public.record_login_failure('not-a-hash')$$, '22023', 'invalid_input', 'a malformed hash is rejected');
-select is_empty($$select * from public.login_attempts$$, 'the table itself is not readable');
+select throws_ok($$select * from public.login_attempts$$, '42501', null, 'the table itself is not readable');
 
 select throws_ok($$select public.clear_login_failures(repeat('a', 64))$$, '42501', 'forbidden',
   'anonymous callers cannot clear failures');
