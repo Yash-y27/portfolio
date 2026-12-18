@@ -164,7 +164,7 @@ password. Then in the dashboard:
 ```bash
 npx supabase login
 npx supabase link --project-ref <project-ref>   # the id in your Supabase project URL
-npx supabase db push                            # applies supabase/migrations; never run seed.sql here
+npx supabase db push --remote                   # applies supabase/migrations; never run seed.sql here
 ```
 
 This also creates the homepage sections. Your profile, projects and the rest are added from `/admin`.
@@ -176,8 +176,10 @@ password, "Auto Confirm User" on). Copy the user's id, then in SQL Editor run:
 insert into public.admin_profiles (id, display_name) values ('<user id>', 'Your Name');
 ```
 
-**5. Deploy on Vercel.** At [vercel.com](https://vercel.com) (Hobby plan), Add New > Project > import the GitHub
-repository. Before the first deploy, add these Environment Variables (Production and Preview):
+**5. Deploy on Vercel.** At [vercel.com](https://vercel.com) (Hobby plan), Add New > Project > Continue with GitHub, then
+click Import next to this repository in the list. Don't paste the repository URL instead: Vercel then copies the
+code into a new repository and deploys that copy, so later merges here never reach the site (fix it under
+Project Settings > Git). Before the first deploy, add these Environment Variables (Production and Preview):
 
 | Variable                               | Value                                                                                                    |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
