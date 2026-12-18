@@ -17,3 +17,11 @@ for (const name of [
     throw new Error(`${name} is not set. Run \`supabase start\` and \`npm run env:local\` first.`);
   }
 }
+
+// These tests create and delete rows and files. Never let them touch a hosted project.
+const host = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).hostname;
+if (!["127.0.0.1", "localhost", "[::1]"].includes(host)) {
+  throw new Error(
+    `Integration tests only run against the local Supabase stack, not ${host}. Check .env.local.`,
+  );
+}
