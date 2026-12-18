@@ -26,6 +26,8 @@ export type FieldDef =
   | (BaseField & {
       kind: "multiselect";
       optionsFrom: OptionsSource;
+      /** Lets the owner type a new option and create it on the spot. */
+      quickAdd?: "skills";
       /** Many-to-many links, read from the link table and replaced atomically on save. */
       join: {
         table: "project_skills";

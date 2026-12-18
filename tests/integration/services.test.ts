@@ -24,6 +24,7 @@ const settings = await import("@/modules/settings/service");
 const adminService = await import("@/modules/admin/service");
 const messages = await import("@/modules/messages/service");
 const security = await import("@/modules/security/service");
+const skillActions = await import("@/modules/skills/actions");
 
 /** Seeded drafts use these words; none may reach a public service. */
 const DRAFT_MARKERS =
@@ -169,5 +170,84 @@ describe("admin read services", () => {
   it("reports two-step sign-in as off for a new owner", async () => {
     current = owner.client;
     expect(await security.getMfaStatus()).toEqual({ enabled: false, factorId: null, createdAt: null });
+  });
+});
+
+describe("adding a skill from the project form", () => {
+  let owner: TestUser;
+  let visitor: TestUser;
+  const created: string[] = [];
+  let hadOther = false;
+
+  beforeAll(async () => {
+    owner = await createTestUser({ admin: true });
+    visitor = await createTestUser();
+    hadOther = Boolean(
+      (await adminApiClient().from("skill_categories").select("id").eq("slug", "other").maybeSingle()).data,
+    );
+  });
+
+  afterAll(async () => {
+    const service = adminApiClient();
+    if (created.length) await service.from("skills").delete().in("id", created);
+    if (!hadOther) await service.from("skill_categories").delete().eq("slug", "other");
+    await owner?.remove();
+    await visitor?.remove();
+  });
+
+  it("creates a published skill under Other, and reuses it for the same name", async () => {
+    current = owner.client;
+    const name = `Java ${randomUUID().slice(0, 6)}`;
+    const first = await skillActions.quickAddSkillAction({ name: `  ${name} ` });
+    expect(first).toMatchObject({ ok: true, data: { label: name } });
+    if (!first.ok) return;
+    created.push(first.data.value);
+
+    const row = (
+      await adminApiClient()
+        .from("skills")
+        .select("status, published_at, slug, skill_categories(slug)")
+        .eq("id", first.data.value)
+        .single()
+    ).data!;
+    expect(row).toMatchObject({ status: "published", skill_categories: { slug: "other" } });
+    expect(row.published_at).not.toBeNull();
+
+    const again = await skillActions.quickAddSkillAction({ name: name.toUpperCase() });
+    expect(again).toMatchObject({ ok: true, data: { value: first.data.value } });
+
+    // It now shows on the public site's skill list.
+    const groups = await skills.listPublishedSkillGroups();
+    expect(JSON.stringify(groups)).toContain(name);
+  });
+
+  it("gives symbol names their own slugs", async () => {
+    current = owner.client;
+    const result = await skillActions.quickAddSkillAction({ name: `.NET ${randomUUID().slice(0, 4)}` });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    created.push(result.data.value);
+    const row = (await adminApiClient().from("skills").select("slug").eq("id", result.data.value).single())
+      .data!;
+    expect(row.slug).toMatch(/^dot-net-/);
+  });
+
+  it("refuses visitors and empty names (security)", async () => {
+    current = anonClient();
+    expect(await skillActions.quickAddSkillAction({ name: "Evil" })).toMatchObject({
+      ok: false,
+      code: "UNAUTHORIZED",
+    });
+    current = visitor.client;
+    expect(await skillActions.quickAddSkillAction({ name: "Evil" })).toMatchObject({
+      ok: false,
+      code: "FORBIDDEN",
+    });
+    current = owner.client;
+    expect(await skillActions.quickAddSkillAction({ name: "   " })).toMatchObject({
+      ok: false,
+      code: "VALIDATION",
+    });
+    expect((await adminApiClient().from("skills").select("id").eq("name", "Evil")).data ?? []).toEqual([]);
   });
 });

@@ -88,6 +88,29 @@ test.describe("admin content editing", () => {
     await expect(page.getByText("Changes saved.")).toBeVisible();
   });
 
+  test("adds a brand-new skill from the project form and shows it on the project page", async ({ page }) => {
+    const service = serviceClient();
+    const name = `Kotlin ${Date.now().toString(36)}`;
+    const hadOther = Boolean(
+      (await service.from("skill_categories").select("id").eq("slug", "other").maybeSingle()).data,
+    );
+    await page.goto("/admin/projects?q=Sample project");
+    await page.getByRole("link", { name: "Sample project", exact: true }).click();
+    await waitForForm(page);
+
+    await page.getByLabel("Search or add").fill(name);
+    await page.getByRole("button", { name: `Add “${name}”` }).click();
+    await expect(page.getByRole("button", { name, exact: true })).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("Changes saved.")).toBeVisible();
+
+    await expectOnPublicPage(page, "/projects/sample-project", (p) => p.getByText(name, { exact: true }), 1);
+
+    // Clean up: unlink happens through the cascade when the skill is deleted.
+    await service.from("skills").delete().eq("name", name);
+    if (!hadOther) await service.from("skill_categories").delete().eq("slug", "other");
+  });
+
   test("uploads a cover image, then removes it and deletes the file", async ({ page }) => {
     const service = serviceClient();
     await page.goto("/admin/projects?q=Sample project");

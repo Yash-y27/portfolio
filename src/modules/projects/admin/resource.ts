@@ -73,6 +73,8 @@ export const projectsResource: ResourceDef = {
       name: "skill_ids",
       label: "Skills used",
       optionsFrom: { resource: "skills", labelColumn: "name" },
+      quickAdd: "skills",
+      help: "Pick skills, or type a new one (such as Java or .NET) and add it.",
       join: {
         table: "project_skills",
         ownColumn: "project_id",

@@ -2,14 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { Controller, useFieldArray, useFormContext, useWatch } from "react-hook-form";
-import { Plus, Trash2 } from "lucide-react";
+import { Loader2, Plus, Trash2 } from "lucide-react";
 import { detectPlatform, SocialIcon } from "@/components/icons/social-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import type { ActionResult } from "@/lib/action-result";
 import { slugify } from "@/lib/slug";
 import { cn } from "@/lib/utils";
 import type { FieldDef, SelectOption } from "../types";
+import { quickAddSkillAction } from "@/modules/skills/actions";
 import { FileField } from "./file-field";
 
 const selectClass =
@@ -35,35 +37,97 @@ function SlugSync({ name, from }: { name: string; from: string }) {
   return null;
 }
 
-function MultiSelect({ name, options, inputId }: { name: string; options: SelectOption[]; inputId: string }) {
+type QuickAdd = (name: string) => Promise<ActionResult<SelectOption>>;
+
+const QUICK_ADD: Record<"skills", QuickAdd> = {
+  skills: (name) => quickAddSkillAction({ name }),
+};
+
+function MultiSelect({
+  name,
+  options,
+  inputId,
+  quickAdd,
+}: {
+  name: string;
+  options: SelectOption[];
+  inputId: string;
+  quickAdd?: QuickAdd;
+}) {
   const [filter, setFilter] = useState("");
-  const shown = options.filter((o) => o.label.toLowerCase().includes(filter.toLowerCase()));
+  const [added, setAdded] = useState<SelectOption[]>([]);
+  const [adding, setAdding] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const all = [...options, ...added.filter((a) => !options.some((o) => o.value === a.value))];
+  const term = filter.trim();
+  const shown = all.filter((o) => o.label.toLowerCase().includes(term.toLowerCase()));
+  const exact = all.some((o) => o.label.trim().toLowerCase() === term.toLowerCase());
+  const showFilter = Boolean(quickAdd) || all.length > 8;
+
   return (
     <Controller
       name={name}
       render={({ field }) => {
-        const selected = new Set(field.value as string[]);
+        const values = (field.value as string[]) ?? [];
+        const selected = new Set(values);
         const toggle = (value: string) => {
-          const next = selected.has(value)
-            ? (field.value as string[]).filter((v) => v !== value)
-            : [...(field.value as string[]), value];
-          field.onChange(next);
+          field.onChange(selected.has(value) ? values.filter((v) => v !== value) : [...values, value]);
+        };
+        const add = async () => {
+          if (!quickAdd || !term || adding) return;
+          setAdding(true);
+          setError(null);
+          const result = await quickAdd(term);
+          setAdding(false);
+          if (!result.ok) {
+            setError(result.error);
+            return;
+          }
+          const option = result.data;
+          setAdded((prev) => (prev.some((o) => o.value === option.value) ? prev : [...prev, option]));
+          if (!selected.has(option.value)) field.onChange([...values, option.value]);
+          setFilter("");
         };
         return (
           <div className="rounded-xl border bg-background p-3">
-            {options.length > 8 ? (
-              <Input
-                id={inputId}
-                type="search"
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-                placeholder="Filter…"
-                aria-label="Filter options"
-                className="mb-3"
-              />
+            {showFilter ? (
+              <div className="mb-3 flex gap-2">
+                <Input
+                  id={inputId}
+                  type="search"
+                  value={filter}
+                  onChange={(e) => {
+                    setFilter(e.target.value);
+                    setError(null);
+                  }}
+                  onKeyDown={(e) => {
+                    // Enter adds the typed skill instead of submitting the whole form.
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      if (quickAdd && term && !exact) void add();
+                    }
+                  }}
+                  placeholder={quickAdd ? "Search or type a new one…" : "Filter…"}
+                  aria-label={quickAdd ? "Search or add" : "Filter options"}
+                  maxLength={80}
+                />
+                {quickAdd && term && !exact ? (
+                  <Button type="button" variant="outline" onClick={() => void add()} disabled={adding}>
+                    {adding ? <Loader2 aria-hidden className="animate-spin" /> : <Plus aria-hidden />}
+                    Add “{term}”
+                  </Button>
+                ) : null}
+              </div>
             ) : null}
-            {options.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nothing to choose from yet.</p>
+            {error ? (
+              <p role="alert" className="mb-3 text-sm text-destructive">
+                {error}
+              </p>
+            ) : null}
+            {all.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                {quickAdd ? "Nothing here yet. Type a name above to add one." : "Nothing to choose from yet."}
+              </p>
             ) : (
               <ul className="flex flex-wrap gap-2" aria-label="Options">
                 {shown.map((option) => {
@@ -259,7 +323,14 @@ export function FieldControl({
         </div>
       );
     case "multiselect":
-      return <MultiSelect name={field.name} options={options} inputId={inputId} />;
+      return (
+        <MultiSelect
+          name={field.name}
+          options={options}
+          inputId={inputId}
+          quickAdd={field.quickAdd ? QUICK_ADD[field.quickAdd] : undefined}
+        />
+      );
     case "links":
       return <LinksEditor name={field.name} />;
     case "file":
