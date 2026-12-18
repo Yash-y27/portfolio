@@ -118,3 +118,13 @@ test.describe("public homepage", () => {
     });
   }
 });
+
+test("uses the portfolio's own tab icon instead of the framework default", async ({ page, request }) => {
+  await page.goto("/");
+  const href = await page.locator('link[rel="icon"]').first().getAttribute("href");
+  expect(href).toMatch(/^\/icon\.svg/);
+  const icon = await request.get(href!);
+  expect(icon.status()).toBe(200);
+  expect(icon.headers()["content-type"]).toContain("image/svg+xml");
+  expect((await request.get("/favicon.ico")).status()).toBe(404);
+});
