@@ -52,4 +52,14 @@ describe("createAdminAction", () => {
     await expect(action({ name: "x" })).resolves.toMatchObject({ ok: false });
     expect(revalidate).not.toHaveBeenCalled();
   });
+
+  it("can compute tags from the input", async () => {
+    const revalidate = vi.fn();
+    const action = createAdminAction(
+      { authorize: async () => ctx, revalidate, log: vi.fn() },
+      { schema, tags: (input) => [`item:${input.name}`], run: async () => "done" },
+    );
+    await action({ name: "React" });
+    expect(revalidate).toHaveBeenCalledWith(["item:React"]);
+  });
 });

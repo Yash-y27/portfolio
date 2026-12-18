@@ -18,6 +18,7 @@ export function anonClient(): TypedSupabaseClient {
 export type TestUser = {
   id: string;
   email: string;
+  password: string;
   client: TypedSupabaseClient;
   remove: () => Promise<void>;
 };
@@ -46,6 +47,7 @@ export async function createTestUser(options: { admin?: boolean } = {}): Promise
   return {
     id,
     email,
+    password,
     client,
     remove: async () => {
       await service.auth.admin.deleteUser(id);

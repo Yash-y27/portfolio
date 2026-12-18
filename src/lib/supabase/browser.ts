@@ -4,7 +4,7 @@ import { createBrowserClient } from "@supabase/ssr";
 import { publicEnv } from "@/lib/env";
 import type { Database, TypedSupabaseClient } from "./types";
 
-/** Browser client. Used only by the admin login form. */
+/** Browser client for admin file uploads. It acts as the signed-in admin, so Storage policies apply. */
 export function createBrowserSupabase(): TypedSupabaseClient {
   const env = publicEnv();
   return createBrowserClient<Database>(

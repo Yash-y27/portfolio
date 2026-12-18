@@ -1,30 +1,8 @@
 import type { NextConfig } from "next";
+import { adminHeaders, securityHeaders } from "./src/lib/security-headers";
 
 const isDev = process.env.NODE_ENV !== "production";
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-
-// A strict baseline CSP. Phase 5 tightens it further (nonces) once all pages exist.
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabaseUrl}`,
-  "font-src 'self'",
-  `connect-src 'self' ${supabaseUrl}`,
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "object-src 'none'",
-].join("; ");
-
-const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
-];
 
 /** Allows next/image to optimize files from the project's public Storage buckets only. */
 function storagePattern(url: string): NonNullable<NextConfig["images"]>["remotePatterns"] {
@@ -40,11 +18,26 @@ function storagePattern(url: string): NonNullable<NextConfig["images"]>["remoteP
   ];
 }
 
+/**
+ * True only for the local Supabase stack (127.0.0.1 / localhost). Next.js refuses to
+ * optimize images from local IPs by default (SSRF protection), which hid uploaded
+ * photos in local development. Production Supabase is a public https host, so this
+ * stays false there.
+ */
+function isLocalSupabase(url: string): boolean {
+  if (!url) return false;
+  const { hostname } = new URL(url);
+  return hostname === "127.0.0.1" || hostname === "localhost" || hostname === "[::1]";
+}
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
-  images: { remotePatterns: storagePattern(supabaseUrl) },
+  images: {
+    remotePatterns: storagePattern(supabaseUrl),
+    dangerouslyAllowLocalIP: isLocalSupabase(supabaseUrl),
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -54,7 +47,11 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders({ isDev, supabaseUrl }) },
+      { source: "/admin/:path*", headers: adminHeaders },
+      { source: "/admin", headers: adminHeaders },
+    ];
   },
 };
 

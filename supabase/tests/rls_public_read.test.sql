@@ -7,15 +7,28 @@ values ('aaaaaaaa-0000-4000-8000-000000000002', 'visitor@test.local', 'authentic
 
 update public.site_sections set is_enabled = false where key = 'education';
 
+-- Expected counts, read as the table owner before switching roles, so the tests do not
+-- depend on how much sample content the seed contains.
+create temp table expected on commit drop as
+select
+  (select count(*)::int from public.skills where status = 'published') as skills,
+  (select count(*)::int from public.projects where status = 'published') as projects,
+  (select count(*)::int from public.project_skills ps
+     join public.projects p on p.id = ps.project_id
+     join public.skills s on s.id = ps.skill_id
+    where p.status = 'published' and s.status = 'published') as project_skills,
+  (select count(*)::int from public.site_sections where is_enabled) as sections;
+grant select on expected to anon, authenticated;
+
 -- ---------- anon ----------
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 
-select is((select count(*)::int from public.skills), 3, 'anon sees only published skills');
-select is((select count(*)::int from public.projects), 1, 'anon sees only published projects');
-select is((select slug from public.projects), 'sample-project', 'the visible project is the published one');
-select is((select count(*)::int from public.project_skills), 2, 'anon does not see links to draft skills');
-select is((select count(*)::int from public.site_sections), 4, 'anon sees enabled sections only');
+select is((select count(*)::int from public.skills), (select skills from expected), 'anon sees only published skills');
+select is((select count(*)::int from public.projects), (select projects from expected), 'anon sees only published projects');
+select is((select count(*)::int from public.projects where slug = 'draft-project'), 0, 'anon cannot see the draft project');
+select is((select count(*)::int from public.project_skills), (select project_skills from expected), 'anon does not see links to draft skills');
+select is((select count(*)::int from public.site_sections), (select sections from expected), 'anon sees enabled sections only');
 select is((select count(*)::int from public.profiles), 1, 'anon reads the profile');
 select is((select count(*)::int from public.contact_messages), 0, 'anon cannot read contact messages');
 select is((select count(*)::int from public.admin_profiles), 0, 'anon cannot read admin profiles');
@@ -45,7 +58,7 @@ select set_config('request.jwt.claims',
   '{"sub":"aaaaaaaa-0000-4000-8000-000000000002","role":"authenticated"}', true);
 
 select is((select public.is_admin()), false, 'a signed-in non-admin is not an admin');
-select is((select count(*)::int from public.skills), 3, 'non-admin sees only published skills');
+select is((select count(*)::int from public.skills), (select skills from expected), 'non-admin sees only published skills');
 select throws_ok(
   $$insert into public.projects (slug, title, summary) values ('x', 'X', 'X')$$,
   '42501', null, 'non-admin cannot insert projects');

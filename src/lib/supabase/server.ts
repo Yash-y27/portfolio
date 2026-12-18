@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { publicEnv } from "@/lib/env";
 import type { Database, TypedSupabaseClient } from "./types";
@@ -12,6 +13,9 @@ import type { Database, TypedSupabaseClient } from "./types";
 export async function createServerSupabase(): Promise<TypedSupabaseClient> {
   const env = publicEnv();
   const cookieStore = await cookies();
+  // The Auth client reads the clock (session expiry). io() tells Next.js this is
+  // request-time work, so prefetch prerenders stop here instead of logging errors.
+  await io();
 
   return createServerClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,

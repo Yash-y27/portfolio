@@ -1,4 +1,4 @@
-import { ForbiddenError, UnauthorizedError } from "@/lib/errors";
+import { ForbiddenError, MfaRequiredError, UnauthorizedError } from "@/lib/errors";
 import type { TypedSupabaseClient } from "@/lib/supabase/types";
 
 export type AdminContext = {
@@ -19,12 +19,11 @@ export async function requireAdminWith(supabase: TypedSupabaseClient): Promise<A
   const userId = data?.claims?.sub;
   if (error || !userId) throw new UnauthorizedError();
 
-  const { data: admin, error: lookupError } = await supabase
-    .from("admin_profiles")
-    .select("id, role")
-    .eq("id", userId)
-    .maybeSingle();
-
-  if (lookupError || !admin) throw new ForbiddenError();
-  return { supabase, userId: admin.id, role: admin.role };
+  // The same database function backs is_admin() in every RLS policy, so the app and
+  // the database agree on who is an admin, including the two-step sign-in rule.
+  const { data: state, error: stateError } = await supabase.rpc("admin_session_state");
+  if (stateError) throw new ForbiddenError();
+  if (state === "mfa_required") throw new MfaRequiredError();
+  if (state !== "ok") throw new ForbiddenError();
+  return { supabase, userId, role: "owner" };
 }

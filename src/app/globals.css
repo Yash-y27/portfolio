@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens. White and very light mint surfaces, dark ink, rounded cards,
+ * Design tokens. White and very light blue surfaces, dark navy ink, rounded cards,
  * soft shadows. Components use the semantic names (bg-background, text-foreground,
  * bg-muted ...) so the palette can change here without touching components.
  */
@@ -12,30 +12,30 @@
   --radius: 0.875rem;
 
   --background: oklch(1 0 0); /* white page */
-  --foreground: oklch(0.21 0.02 170); /* near-black ink with a green cast */
-  --surface-mint: oklch(0.975 0.018 165); /* very light mint band */
+  --foreground: oklch(0.21 0.03 260); /* near-black navy ink */
+  --surface-tint: oklch(0.975 0.013 250); /* very light blue band */
 
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--foreground);
 
-  --primary: oklch(0.27 0.03 170); /* deep ink buttons */
-  --primary-foreground: oklch(0.985 0.005 165);
-  --secondary: oklch(0.955 0.03 165); /* mint chips and secondary buttons */
-  --secondary-foreground: oklch(0.27 0.03 170);
-  --muted: oklch(0.965 0.016 165);
-  --muted-foreground: oklch(0.48 0.02 170);
-  --accent: oklch(0.93 0.05 165);
-  --accent-foreground: oklch(0.27 0.03 170);
-  --brand: oklch(0.62 0.12 165); /* mint green accent for highlights */
+  --primary: oklch(0.27 0.05 262); /* deep navy buttons */
+  --primary-foreground: oklch(0.985 0.005 250);
+  --secondary: oklch(0.95 0.025 250); /* light blue chips and secondary buttons */
+  --secondary-foreground: oklch(0.3 0.06 262);
+  --muted: oklch(0.965 0.012 250);
+  --muted-foreground: oklch(0.47 0.03 260);
+  --accent: oklch(0.92 0.045 250);
+  --accent-foreground: oklch(0.27 0.05 262);
+  --brand: oklch(0.5 0.18 258); /* blue accent; at least 4.5:1 on white and on the light blue band */
   --destructive: oklch(0.577 0.245 27.325);
 
-  --border: oklch(0.92 0.012 165);
-  --input: oklch(0.92 0.012 165);
-  --ring: oklch(0.62 0.12 165);
+  --border: oklch(0.92 0.012 250);
+  --input: oklch(0.92 0.012 250);
+  --ring: oklch(0.5 0.18 258);
 
-  --shadow-card: 0 1px 2px oklch(0.21 0.02 170 / 0.04), 0 8px 24px oklch(0.21 0.02 170 / 0.06);
+  --shadow-card: 0 1px 2px oklch(0.21 0.03 260 / 0.04), 0 8px 24px oklch(0.21 0.03 260 / 0.06);
 }
 
 @theme inline {
@@ -44,7 +44,7 @@
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-surface-mint: var(--surface-mint);
+  --color-surface-tint: var(--surface-tint);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);

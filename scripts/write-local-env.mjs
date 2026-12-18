@@ -5,10 +5,15 @@ import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
-const raw = execFileSync("npx", ["supabase", "status", "-o", "env"], { encoding: "utf8" });
+// On Windows, npx is a .cmd file, which Node only runs through a shell.
+const windows = process.platform === "win32";
+const raw = execFileSync(windows ? "npx.cmd" : "npx", ["supabase", "status", "-o", "env"], {
+  encoding: "utf8",
+  shell: windows,
+});
 const status = Object.fromEntries(
   raw
-    .split("\n")
+    .split(/\r?\n/)
     .map((line) => line.match(/^([A-Z0-9_]+)="?(.*?)"?$/))
     .filter(Boolean)
     .map((m) => [m[1], m[2]]),

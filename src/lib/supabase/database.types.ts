@@ -107,6 +107,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"login_attempts": {
+                  Row: {
+                    "created_at": string,"failures": number,"ip_hash": string,"updated_at": string,"window_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"failures"?: number,"ip_hash": string,"updated_at"?: string,"window_start": string
+                  }
+                  Update: {
+                    "created_at"?: string,"failures"?: number,"ip_hash"?: string,"updated_at"?: string,"window_start"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"profiles": {
                   Row: {
                     "admin_id": string | null,"availability_status": string | null,"avatar_path": string | null,"bio": string | null,"created_at": string,"full_name": string,"headline": string,"id": string,"location": string | null,"public_email": string | null,"resume_path": string | null,"singleton": boolean,"tagline": string | null,"updated_at": string
@@ -263,11 +277,26 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "is_admin":
+            "admin_session_state":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"clear_login_failures":
+{ Args: { "p_ip_hash": string }; Returns: undefined
+                           },
+"is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"login_allowed":
+{ Args: { "p_ip_hash": string }; Returns: boolean
+                           },
+"record_login_failure":
+{ Args: { "p_ip_hash": string }; Returns: undefined
                            },
 "reorder_sections":
 { Args: { "p_ids": (string)[] }; Returns: undefined
+                           },
+"set_project_skills":
+{ Args: { "p_project_id": string,"p_skill_ids": (string)[] }; Returns: undefined
                            },
 "submit_contact_message":
 { Args: { "p_email": string,"p_ip_hash": string,"p_message": string,"p_name": string,"p_subject": string }; Returns: string
