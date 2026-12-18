@@ -14,6 +14,9 @@ export function serviceClient() {
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key)
     throw new Error("Run `supabase start` and `npm run env:local` before the admin E2E tests.");
+  // The E2E tests change content; refuse anything but the local stack.
+  if (!["127.0.0.1", "localhost", "[::1]"].includes(new URL(url).hostname))
+    throw new Error("The admin E2E tests only run against the local Supabase stack.");
   return createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
