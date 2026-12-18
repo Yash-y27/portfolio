@@ -38,11 +38,12 @@ describe("splitHeadline", () => {
 
 describe("HeroSection", () => {
   it("renders the profile from the database with one h1", () => {
+    // Old configs may still carry "highlights"; they are ignored.
     const config = heroConfigSchema.parse({ highlights: [{ value: "5+", label: "Years" }] });
     render(<HeroSection data={{ profile }} config={config} meta={meta} />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Full-Stack Developer");
     expect(screen.getByText("Open to work")).toBeInTheDocument();
-    expect(screen.getByText("5+")).toBeInTheDocument();
+    expect(screen.queryByText("5+")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Download résumé/ })).toHaveAttribute(
       "href",
       "https://example.supabase.co/storage/v1/object/public/documents/cv.pdf",

@@ -109,20 +109,6 @@ export function HeroSection({ data, config }: SectionProps<HeroData, HeroConfig>
               {profile.location}
             </p>
           ) : null}
-
-          {config.highlights.length > 0 ? (
-            <dl className="absolute -bottom-6 left-1/2 flex w-[calc(100%-2rem)] -translate-x-1/2 divide-x rounded-2xl border bg-background/95 shadow-card backdrop-blur sm:-left-6 sm:w-auto sm:translate-x-0">
-              {config.highlights.map((item) => (
-                <div
-                  key={`${item.value}-${item.label}`}
-                  className="flex flex-1 flex-col px-4 py-3 sm:min-w-28"
-                >
-                  <dt className="text-xs leading-tight text-muted-foreground">{item.label}</dt>
-                  <dd className="order-first text-2xl font-semibold tracking-tight">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
         </div>
       </Container>
     </section>

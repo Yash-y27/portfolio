@@ -64,7 +64,7 @@ insert into public.education (institution, degree, field_of_study, start_date, e
 
 -- Richer sample content so the layout can be reviewed locally.
 update public.site_sections
-set config = '{"highlights":[{"value":"4+","label":"Years building"},{"value":"20+","label":"Projects shipped"}],"primaryCta":{"label":"See my work","href":"#projects"}}'
+set config = '{"primaryCta":{"label":"See my work","href":"#projects"}}'
 where key = 'hero';
 
 insert into public.skills (category_id, name, slug, icon, proficiency, status, published_at, display_order) values
