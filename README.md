@@ -145,12 +145,52 @@ CI (`.github/workflows/ci.yml`) runs all of the above on every pull request and 
 9. A test (`src/security/action-audit.test.ts`) imports every Server Action file and fails if an exported action
    was not built with `adminAction()`, except the sign-in actions on an explicit allow list.
 
-## Deployment (summary; full checklist arrives in Phase 6)
+## Deployment (Supabase + Vercel, free tiers)
 
-1. Create a Supabase project. In Authentication settings, turn off "Allow new users to sign up", set the site
-   URL and redirect URLs to your domain, and enable MFA for the owner.
-2. `npx supabase link --project-ref <ref>` then `npx supabase db push` to apply migrations. Do not run `seed.sql`.
-3. Create the owner: Authentication > Users > Add user, then in the SQL editor:
-   `insert into public.admin_profiles (id, display_name) values ('<user id>', 'Your Name');`
-4. Import the GitHub repo into Vercel and set the public variables and `CONTACT_IP_SALT` for Production and
-   Preview. Do not add `SUPABASE_SECRET_KEY`.
+Do these once, in order. Nothing here needs `SUPABASE_SECRET_KEY` on Vercel.
+
+**1. Merge to `main`.** Merge the open pull requests in order, so `main` has every phase.
+
+**2. Create the Supabase project** at [supabase.com](https://supabase.com) (free plan). Note the database
+password. Then in the dashboard:
+
+- Authentication > Sign In / Providers: turn **off** "Allow new users to sign up".
+- Authentication > URL Configuration: set Site URL to your site address (for example
+  `https://your-name.vercel.app`); add it later if you do not know it yet.
+- Authentication > Multi-Factor: make sure TOTP (authenticator app) is enabled.
+
+**3. Create the tables, policies and storage buckets** from your computer, in the project folder:
+
+```bash
+npx supabase login
+npx supabase link --project-ref <project-ref>   # the id in your Supabase project URL
+npx supabase db push                            # applies supabase/migrations; never run seed.sql here
+```
+
+This also creates the homepage sections. Your profile, projects and the rest are added from `/admin`.
+
+**4. Create your admin account.** Authentication > Users > Add user > Create new user (your email, a long
+password, "Auto Confirm User" on). Copy the user's id, then in SQL Editor run:
+
+```sql
+insert into public.admin_profiles (id, display_name) values ('<user id>', 'Your Name');
+```
+
+**5. Deploy on Vercel.** At [vercel.com](https://vercel.com) (Hobby plan), Add New > Project > import the GitHub
+repository. Before the first deploy, add these Environment Variables (Production and Preview):
+
+| Variable                               | Value                                                                                                    |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase > Project Settings > API: Project URL                                                           |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase > Project Settings > API Keys: publishable key (`sb_publishable_...`)                           |
+| `NEXT_PUBLIC_SITE_URL`                 | Your site address, for example `https://your-name.vercel.app`                                            |
+| `CONTACT_IP_SALT`                      | A random 64-character string: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+
+Never add `SUPABASE_SECRET_KEY` to Vercel. Deploy, then put the final address in `NEXT_PUBLIC_SITE_URL` and in
+Supabase's Site URL, and redeploy.
+
+**6. First sign-in.** Open `/admin/login`, sign in, and go straight to Site > Two-step sign-in to add your
+authenticator app. Then fill in Profile, Settings and your content, and publish each item.
+
+**7. Protect the repository.** In GitHub > Settings > Branches, require the `checks` job before merging to
+`main`, and turn on secret scanning with push protection.

@@ -23,16 +23,7 @@ values (
   '[{"label":"LinkedIn","url":"https://www.linkedin.com/"},{"label":"GitHub","url":"https://github.com/"},{"label":"Instagram","url":"https://www.instagram.com/"},{"label":"Facebook","url":"https://www.facebook.com/"},{"label":"X","url":"https://x.com/"}]'
 );
 
-insert into public.site_sections (key, display_name, is_enabled, display_order, heading, subheading) values
-  ('hero',           'Hero',           true, 0, null, null),
-  ('projects',       'Projects',       true, 1, 'Selected projects', 'Things I have designed and built.'),
-  ('experience',     'Experience',     true, 2, 'Experience', 'Where I have worked.'),
-  ('education',      'Education',      true, 3, 'Education', null),
-  ('skills',         'Skills',         true, 4, 'Skills', 'Tools and technologies I use.'),
-  ('certifications', 'Certifications', true, 5, 'Certifications', 'Courses and credentials I have earned.'),
-  ('services',       'Services',       true, 6, 'What I can help with', null),
-  ('testimonials',   'Testimonials',   true, 7, 'Kind words', 'From people I have worked with.'),
-  ('contact',        'Contact',        true, 8, 'Get in touch', 'Have a project in mind? Send a message.');
+-- site_sections rows come from migration 20261218001300_default_sections.sql.
 
 insert into public.skill_categories (id, name, slug, display_order) values
   ('10000000-0000-4000-8000-000000000001', 'Frontend', 'frontend', 0),
