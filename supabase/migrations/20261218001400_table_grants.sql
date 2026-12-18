@@ -20,6 +20,5 @@ alter default privileges for role postgres in schema public
 alter default privileges for role postgres in schema public
   grant all on sequences to anon, authenticated, service_role;
 
--- Server-only tables, reached only through security definer functions.
+-- Server-only table, reached only through security definer functions.
 revoke all on public.contact_rate_limits from anon, authenticated;
-revoke all on public.login_attempts from anon, authenticated;
