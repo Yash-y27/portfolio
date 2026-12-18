@@ -13,10 +13,11 @@ export function ProjectsSection({ data, meta }: SectionProps<PublicProject[], Pr
       heading={meta.heading}
       subheading={meta.subheading}
     >
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {data.map((project, i) => (
-          <li key={project.id} className={i === 0 && project.is_featured ? "sm:col-span-2" : undefined}>
-            <ProjectCard project={project} large={i === 0 && project.is_featured} />
+      {/* Every card is the same size: equal columns, equal rows (auto-rows-fr). */}
+      <ul className="grid auto-rows-fr gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {data.map((project) => (
+          <li key={project.id}>
+            <ProjectCard project={project} />
           </li>
         ))}
       </ul>

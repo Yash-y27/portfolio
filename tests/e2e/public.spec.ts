@@ -65,6 +65,19 @@ test.describe("public homepage", () => {
     await expect(page.locator("#skills")).toBeInViewport();
   });
 
+  test("gives every project card the same size", async ({ page }) => {
+    await page.goto("/");
+    const cards = page.locator("#projects article");
+    const boxes = await cards.evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { w: Math.round(r.width), h: Math.round(r.height) };
+      }),
+    );
+    expect(boxes.length).toBeGreaterThan(1);
+    for (const box of boxes) expect(box).toEqual(boxes[0]);
+  });
+
   test("opens a project detail page from its card", async ({ page }) => {
     await page.goto("/");
     await page.locator("#projects").getByRole("link", { name: "Sample project" }).click();

@@ -1,36 +1,27 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 import type { PublicProject } from "../types";
 import { ProjectCover } from "./project-cover";
 
 const MAX_SKILLS = 4;
 
-export function ProjectCard({ project, large = false }: { project: PublicProject; large?: boolean }) {
+/** One card size for every project: a 16:10 cover (cropped to fit), then text clamped to fixed lines. */
+export function ProjectCard({ project }: { project: PublicProject }) {
   const extra = project.skills.length - MAX_SKILLS;
   return (
-    <article
-      className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-3xl border bg-card shadow-card transition-shadow duration-300 hover:shadow-lg",
-        large && "lg:flex-row",
-      )}
-    >
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border bg-card shadow-card transition-shadow duration-300 hover:shadow-lg">
       <ProjectCover
         title={project.title}
         path={project.cover_image_path}
-        sizes={
-          large
-            ? "(min-width: 1024px) 560px, 100vw"
-            : "(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
-        }
-        className={cn("aspect-[16/10]", large && "lg:aspect-auto lg:w-3/5")}
+        sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+        className="aspect-[16/10] shrink-0"
       />
-      <div className={cn("flex flex-1 flex-col gap-3 p-6", large && "lg:justify-center lg:p-8")}>
+      <div className="flex flex-1 flex-col gap-3 p-6">
         {project.is_featured ? (
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-brand">Featured</p>
         ) : null}
-        <h3 className={cn("text-xl font-semibold tracking-tight", large && "lg:text-2xl")}>
+        <h3 className="line-clamp-2 text-xl font-semibold tracking-tight">
           <Link
             href={`/projects/${project.slug}`}
             className="after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none"
@@ -38,7 +29,7 @@ export function ProjectCard({ project, large = false }: { project: PublicProject
             {project.title}
           </Link>
         </h3>
-        <p className="text-pretty text-muted-foreground">{project.summary}</p>
+        <p className="line-clamp-3 text-pretty text-muted-foreground">{project.summary}</p>
         {project.skills.length > 0 ? (
           <ul className="mt-auto flex flex-wrap gap-2 pt-2" aria-label="Technologies">
             {project.skills.slice(0, MAX_SKILLS).map((skill) => (
