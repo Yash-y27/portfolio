@@ -18,11 +18,26 @@ function storagePattern(url: string): NonNullable<NextConfig["images"]>["remoteP
   ];
 }
 
+/**
+ * True only for the local Supabase stack (127.0.0.1 / localhost). Next.js refuses to
+ * optimize images from local IPs by default (SSRF protection), which hid uploaded
+ * photos in local development. Production Supabase is a public https host, so this
+ * stays false there.
+ */
+function isLocalSupabase(url: string): boolean {
+  if (!url) return false;
+  const { hostname } = new URL(url);
+  return hostname === "127.0.0.1" || hostname === "localhost" || hostname === "[::1]";
+}
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
-  images: { remotePatterns: storagePattern(supabaseUrl) },
+  images: {
+    remotePatterns: storagePattern(supabaseUrl),
+    dangerouslyAllowLocalIP: isLocalSupabase(supabaseUrl),
+  },
   turbopack: {
     rules: {
       "*.css": {
